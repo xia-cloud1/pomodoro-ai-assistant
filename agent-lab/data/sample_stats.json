@@ -1,0 +1,51 @@
+{
+  "daily": {
+    "2026-11-20": {
+      "completed": 4,
+      "interrupted": 1,
+      "minutes": 120,
+      "focusScore": 78
+    },
+    "2026-11-21": {
+      "completed": 3,
+      "interrupted": 0,
+      "minutes": 90,
+      "focusScore": 82
+    },
+    "2026-11-22": {
+      "completed": 0,
+      "interrupted": 2,
+      "minutes": 0,
+      "focusScore": 35
+    },
+    "2026-11-23": {
+      "completed": 5,
+      "interrupted": 1,
+      "minutes": 150,
+      "focusScore": 85
+    }
+  },
+  "hourDistribution": [
+    {
+      "hour": 9,
+      "count": 6,
+      "minutes": 180
+    },
+    {
+      "hour": 10,
+      "count": 4,
+      "minutes": 120
+    },
+    {
+      "hour": 14,
+      "count": 3,
+      "minutes": 90
+    },
+    {
+      "hour": 20,
+      "count": 5,
+      "minutes": 150
+    }
+  ],
+  "notes": []
+}
