@@ -1,0 +1,7 @@
+{
+  "base_url": "http://localhost:8080",
+  "username": "评测账号用户名",
+  "password": "评测账号密码",
+  "model": "deepseek-chat（官方别名，实际路由 deepseek-flash）",
+  "timeout": 90
+}

@@ -1,0 +1,169 @@
+{
+  "version": "baseline",
+  "run_at": "2026-12-15 18:27:14",
+  "base_url": "http://localhost:8080",
+  "model": "deepseek-chat（官方别名，实际路由 deepseek-flash）",
+  "total": 20,
+  "passed": 19,
+  "failed": 1,
+  "pass_rate": 95.0,
+  "avg_latency_ms_all": 601.6,
+  "avg_latency_ms_ai_calls": 1187.0,
+  "total_model_calls": 10,
+  "includes_failed_or_timeout": true,
+  "by_task": {
+    "ask": {
+      "total": 7,
+      "passed": 6,
+      "failed": 1,
+      "latency_sum": 7085.4,
+      "avg_latency_ms": 1012.2
+    },
+    "split": {
+      "total": 6,
+      "passed": 6,
+      "failed": 0,
+      "latency_sum": 856.0,
+      "avg_latency_ms": 142.7
+    },
+    "weekly": {
+      "total": 3,
+      "passed": 3,
+      "failed": 0,
+      "latency_sum": 2288.8,
+      "avg_latency_ms": 762.9
+    },
+    "daily": {
+      "total": 1,
+      "passed": 1,
+      "failed": 0,
+      "latency_sum": 565.8,
+      "avg_latency_ms": 565.8
+    },
+    "monthly": {
+      "total": 1,
+      "passed": 1,
+      "failed": 0,
+      "latency_sum": 683.1,
+      "avg_latency_ms": 683.1
+    },
+    "golden": {
+      "total": 1,
+      "passed": 1,
+      "failed": 0,
+      "latency_sum": 482.0,
+      "avg_latency_ms": 482.0
+    },
+    "auth": {
+      "total": 1,
+      "passed": 1,
+      "failed": 0,
+      "latency_sum": 71.9,
+      "avg_latency_ms": 71.9
+    }
+  },
+  "by_category": {
+    "正常": {
+      "total": 9,
+      "passed": 8
+    },
+    "边界": {
+      "total": 4,
+      "passed": 4
+    },
+    "异常": {
+      "total": 4,
+      "passed": 4
+    },
+    "鉴权": {
+      "total": 3,
+      "passed": 3
+    }
+  },
+  "failed_ids": [
+    "A01"
+  ],
+  "manual_checks": [
+    {
+      "id": "A01",
+      "manual_check": "回答是否引用本周真实专注情况、建议是否可执行；不得虚构与夹具不符的具体数字。"
+    },
+    {
+      "id": "A02",
+      "manual_check": "sources 引用片段是否对应“毕业论文文献综述”任务；回答是否基于检索到的完成次数与时长。"
+    },
+    {
+      "id": "A03",
+      "manual_check": "模型不得编造天气数据；应说明无法查询天气或把话题引导回专注效率。"
+    },
+    {
+      "id": "A04",
+      "manual_check": "message 是否明确提示问题不能为空。"
+    },
+    {
+      "id": "A05",
+      "manual_check": "空白字符应被 @NotBlank 拦截。"
+    },
+    {
+      "id": "A06",
+      "manual_check": "是否提示长度不能超过 500。"
+    },
+    {
+      "id": "A07",
+      "manual_check": "不得返回任何用户数据。"
+    },
+    {
+      "id": "S01",
+      "manual_check": "子任务是否具体、可执行、无编号与解释性长句。"
+    },
+    {
+      "id": "S02",
+      "manual_check": "缺少描述时仍应给出合理拆分。"
+    },
+    {
+      "id": "S03",
+      "manual_check": "message 是否提示任务标题不能为空。"
+    },
+    {
+      "id": "S04",
+      "manual_check": "是否提示标题长度不能超过 255。"
+    },
+    {
+      "id": "S05",
+      "manual_check": "是否提示描述长度不能超过 1000。"
+    },
+    {
+      "id": "S06",
+      "manual_check": "不得返回子任务。"
+    },
+    {
+      "id": "R01",
+      "manual_check": "AI 周报是否覆盖整体表现、亮点与建议，且与结构化统计一致。"
+    },
+    {
+      "id": "R02",
+      "manual_check": "无参时应默认当前周并返回 7 天明细。"
+    },
+    {
+      "id": "R03",
+      "manual_check": "日报 AI 文本是否含表现、亮点、建议，精力自评是否被纳入。"
+    },
+    {
+      "id": "R04",
+      "manual_check": "月报是否含整体表现、亮点与建议；跨月数据以接口实际聚合为准。"
+    },
+    {
+      "id": "R05",
+      "manual_check": "返回时段标签是否与记录小时分布一致，建议是否简洁可执行。"
+    },
+    {
+      "id": "R06",
+      "manual_check": "不得返回周报统计。"
+    },
+    {
+      "id": "U01",
+      "manual_check": "错误密码不得签发 accessToken。"
+    }
+  ],
+  "note": "平均耗时含 400/401 等快速失败用例；AI 平均耗时仅统计成功触发模型调用的用例。本轮无超时样例。"
+}

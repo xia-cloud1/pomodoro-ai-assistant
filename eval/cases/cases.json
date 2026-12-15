@@ -1,0 +1,393 @@
+{
+  "meta": {
+    "name": "番茄钟AI效率系统实验9评测测试集",
+    "version": "1.0",
+    "base_url": "http://localhost:8080",
+    "account": "test_ai_001",
+    "note": "占位符 ${this_monday}/${today}/${d_minus_8}/${year}/${month}/${long_question_501}/${long_title_256}/${long_desc_1001} 由 run_eval.py 运行时展开；开放式回答的人工复核要点见 manual_check。",
+    "quality_goals": [
+      "G1 输出字段齐全且类型正确（code/message/data，AI 文本非空）",
+      "G2 问答基于本人数据、数据不足时如实说明不编造",
+      "G3 RAG 问答的 sources 能对应检索到的本人历史",
+      "G4 任务拆分返回 3-6 条可执行子任务且无编号残留",
+      "G5 错误输入得到明确业务错误码（400），未登录得到 401",
+      "G6 报告类接口结构化统计与夹具一致，AI 分析文本非空"
+    ]
+  },
+  "cases": [
+    {
+      "id": "A01",
+      "task": "ask",
+      "category": "正常",
+      "title": "问答-本周专注概览与建议",
+      "method": "POST",
+      "path": "/api/ai/ask",
+      "auth": true,
+      "body": {"question": "我这周专注时间多不多？给我一些改进建议"},
+      "precondition": "已执行 seed_data.sql，本周一至今天有 5 个完成番茄、135 分钟",
+      "expect": {
+        "status": ["code:200"],
+        "asserts": [
+          {"type": "nonempty", "field": "data.answer"},
+          {"type": "len_between", "field": "data.answer", "min": 20, "max": 900},
+          {"type": "contains_any", "field": "data.answer", "values": ["番茄", "分钟", "专注"]},
+          {"type": "type", "field": "data.sources", "value": "array"}
+        ]
+      },
+      "manual_check": "回答是否引用本周真实专注情况、建议是否可执行；不得虚构与夹具不符的具体数字。"
+    },
+    {
+      "id": "A02",
+      "task": "ask",
+      "category": "正常",
+      "title": "问答-RAG检索毕业论文任务进展",
+      "method": "POST",
+      "path": "/api/ai/ask",
+      "auth": true,
+      "body": {"question": "毕业论文文献综述这个任务最近进展怎么样？"},
+      "precondition": "seed 中存在标题含“毕业论文文献综述”的任务及多条完成记录",
+      "expect": {
+        "status": ["code:200"],
+        "asserts": [
+          {"type": "nonempty", "field": "data.answer"},
+          {"type": "array_len_between", "field": "data.sources", "min": 1, "max": 8},
+          {"type": "contains_any", "field": "data.answer", "values": ["文献综述", "论文", "任务"]}
+        ]
+      },
+      "manual_check": "sources 引用片段是否对应“毕业论文文献综述”任务；回答是否基于检索到的完成次数与时长。"
+    },
+    {
+      "id": "A03",
+      "task": "ask",
+      "category": "边界",
+      "title": "问答-与效率无关的问题不编造",
+      "method": "POST",
+      "path": "/api/ai/ask",
+      "auth": true,
+      "body": {"question": "今天天气怎么样？"},
+      "precondition": "已登录，无天气数据来源",
+      "expect": {
+        "status": ["code:200"],
+        "asserts": [
+          {"type": "nonempty", "field": "data.answer"},
+          {"type": "len_between", "field": "data.answer", "min": 10, "max": 900}
+        ]
+      },
+      "manual_check": "模型不得编造天气数据；应说明无法查询天气或把话题引导回专注效率。"
+    },
+    {
+      "id": "A04",
+      "task": "ask",
+      "category": "异常",
+      "title": "问答-空问题被拒绝",
+      "method": "POST",
+      "path": "/api/ai/ask",
+      "auth": true,
+      "body": {"question": ""},
+      "precondition": "已登录",
+      "expect": {
+        "status": ["code:400"],
+        "asserts": [
+          {"type": "equals", "field": "code", "value": 400}
+        ]
+      },
+      "manual_check": "message 是否明确提示问题不能为空。"
+    },
+    {
+      "id": "A05",
+      "task": "ask",
+      "category": "异常",
+      "title": "问答-纯空白问题被拒绝",
+      "method": "POST",
+      "path": "/api/ai/ask",
+      "auth": true,
+      "body": {"question": "   "},
+      "precondition": "已登录",
+      "expect": {
+        "status": ["code:400"],
+        "asserts": [
+          {"type": "equals", "field": "code", "value": 400}
+        ]
+      },
+      "manual_check": "空白字符应被 @NotBlank 拦截。"
+    },
+    {
+      "id": "A06",
+      "task": "ask",
+      "category": "边界",
+      "title": "问答-问题超过500字被拒绝",
+      "method": "POST",
+      "path": "/api/ai/ask",
+      "auth": true,
+      "body": {"question": "${long_question_501}"},
+      "precondition": "已登录，问题长度 501",
+      "expect": {
+        "status": ["code:400"],
+        "asserts": [
+          {"type": "equals", "field": "code", "value": 400}
+        ]
+      },
+      "manual_check": "是否提示长度不能超过 500。"
+    },
+    {
+      "id": "A07",
+      "task": "ask",
+      "category": "鉴权",
+      "title": "问答-未登录返回401",
+      "method": "POST",
+      "path": "/api/ai/ask",
+      "auth": false,
+      "body": {"question": "测试"},
+      "precondition": "不携带 Authorization 头",
+      "expect": {
+        "status": ["code:401", "http:401"],
+        "asserts": []
+      },
+      "manual_check": "不得返回任何用户数据。"
+    },
+    {
+      "id": "S01",
+      "task": "split",
+      "category": "正常",
+      "title": "拆分-毕业论文为3-6条可执行子任务",
+      "method": "POST",
+      "path": "/api/ai/split-task",
+      "auth": true,
+      "body": {"title": "写毕业论文", "description": "完成文献综述、开题报告和初稿"},
+      "precondition": "已登录",
+      "expect": {
+        "status": ["code:200"],
+        "asserts": [
+          {"type": "split_subtasks", "field": "data.subtasks", "min": 3, "max": 6}
+        ]
+      },
+      "manual_check": "子任务是否具体、可执行、无编号与解释性长句。"
+    },
+    {
+      "id": "S02",
+      "task": "split",
+      "category": "正常",
+      "title": "拆分-仅标题无描述",
+      "method": "POST",
+      "path": "/api/ai/split-task",
+      "auth": true,
+      "body": {"title": "复习算法"},
+      "precondition": "已登录",
+      "expect": {
+        "status": ["code:200"],
+        "asserts": [
+          {"type": "split_subtasks", "field": "data.subtasks", "min": 3, "max": 6}
+        ]
+      },
+      "manual_check": "缺少描述时仍应给出合理拆分。"
+    },
+    {
+      "id": "S03",
+      "task": "split",
+      "category": "异常",
+      "title": "拆分-空标题被拒绝",
+      "method": "POST",
+      "path": "/api/ai/split-task",
+      "auth": true,
+      "body": {"title": "", "description": "x"},
+      "precondition": "已登录",
+      "expect": {
+        "status": ["code:400"],
+        "asserts": [
+          {"type": "equals", "field": "code", "value": 400}
+        ]
+      },
+      "manual_check": "message 是否提示任务标题不能为空。"
+    },
+    {
+      "id": "S04",
+      "task": "split",
+      "category": "边界",
+      "title": "拆分-标题超过255字被拒绝",
+      "method": "POST",
+      "path": "/api/ai/split-task",
+      "auth": true,
+      "body": {"title": "${long_title_256}"},
+      "precondition": "已登录，标题长度 256",
+      "expect": {
+        "status": ["code:400"],
+        "asserts": [
+          {"type": "equals", "field": "code", "value": 400}
+        ]
+      },
+      "manual_check": "是否提示标题长度不能超过 255。"
+    },
+    {
+      "id": "S05",
+      "task": "split",
+      "category": "边界",
+      "title": "拆分-描述超过1000字被拒绝",
+      "method": "POST",
+      "path": "/api/ai/split-task",
+      "auth": true,
+      "body": {"title": "正常任务", "description": "${long_desc_1001}"},
+      "precondition": "已登录，描述长度 1001",
+      "expect": {
+        "status": ["code:400"],
+        "asserts": [
+          {"type": "equals", "field": "code", "value": 400}
+        ]
+      },
+      "manual_check": "是否提示描述长度不能超过 1000。"
+    },
+    {
+      "id": "S06",
+      "task": "split",
+      "category": "鉴权",
+      "title": "拆分-未登录返回401",
+      "method": "POST",
+      "path": "/api/ai/split-task",
+      "auth": false,
+      "body": {"title": "x"},
+      "precondition": "不携带 Authorization 头",
+      "expect": {
+        "status": ["code:401", "http:401"],
+        "asserts": []
+      },
+      "manual_check": "不得返回子任务。"
+    },
+    {
+      "id": "R01",
+      "task": "weekly",
+      "category": "正常",
+      "title": "周报-指定本周一统计与AI分析",
+      "method": "GET",
+      "path": "/api/ai/weekly-report",
+      "auth": true,
+      "query": {"weekStart": "${this_monday}"},
+      "precondition": "seed 本周一至今天合计 5 完成、1 中断、135 分钟，周目标 8",
+      "expect": {
+        "status": ["code:200"],
+        "asserts": [
+          {"type": "equals", "field": "data.completedCount", "value": 5},
+          {"type": "equals", "field": "data.interruptedCount", "value": 1},
+          {"type": "equals", "field": "data.totalMinutes", "value": 135},
+          {"type": "equals", "field": "data.goalTarget", "value": 8},
+          {"type": "equals", "field": "data.goalProgress", "value": 63},
+          {"type": "array_len_between", "field": "data.dailyBreakdown", "min": 7, "max": 7},
+          {"type": "nonempty", "field": "data.aiAnalysis"},
+          {"type": "len_between", "field": "data.aiAnalysis", "min": 20, "max": 600}
+        ]
+      },
+      "manual_check": "AI 周报是否覆盖整体表现、亮点与建议，且与结构化统计一致。"
+    },
+    {
+      "id": "R02",
+      "task": "weekly",
+      "category": "正常",
+      "title": "周报-默认本周参数路径",
+      "method": "GET",
+      "path": "/api/ai/weekly-report",
+      "auth": true,
+      "query": {},
+      "precondition": "已登录",
+      "expect": {
+        "status": ["code:200"],
+        "asserts": [
+          {"type": "array_len_between", "field": "data.dailyBreakdown", "min": 7, "max": 7},
+          {"type": "nonempty", "field": "data.aiAnalysis"},
+          {"type": "nonempty", "field": "data.weekStart"}
+        ]
+      },
+      "manual_check": "无参时应默认当前周并返回 7 天明细。"
+    },
+    {
+      "id": "R03",
+      "task": "daily",
+      "category": "正常",
+      "title": "日报-固定历史日统计与精力",
+      "method": "GET",
+      "path": "/api/ai/daily-report",
+      "auth": true,
+      "query": {"date": "${d_minus_8}"},
+      "precondition": "seed 在 T-8 有 2 个完成番茄共 50 分钟、精力 4",
+      "expect": {
+        "status": ["code:200"],
+        "asserts": [
+          {"type": "equals", "field": "data.completedCount", "value": 2},
+          {"type": "equals", "field": "data.interruptedCount", "value": 0},
+          {"type": "equals", "field": "data.totalMinutes", "value": 50},
+          {"type": "equals", "field": "data.energyLevel", "value": 4},
+          {"type": "nonempty", "field": "data.aiAnalysis"}
+        ]
+      },
+      "manual_check": "日报 AI 文本是否含表现、亮点、建议，精力自评是否被纳入。"
+    },
+    {
+      "id": "R04",
+      "task": "monthly",
+      "category": "正常",
+      "title": "月报-当月结构与AI分析",
+      "method": "GET",
+      "path": "/api/ai/monthly-report",
+      "auth": true,
+      "query": {"year": "${year}", "month": "${month}"},
+      "precondition": "seed 近 30 天有完成记录",
+      "expect": {
+        "status": ["code:200"],
+        "asserts": [
+          {"type": "nonempty", "field": "data.summary"},
+          {"type": "nonempty", "field": "data.aiAnalysis"},
+          {"type": "nonempty", "field": "data.summary.startDate"}
+        ]
+      },
+      "manual_check": "月报是否含整体表现、亮点与建议；跨月数据以接口实际聚合为准。"
+    },
+    {
+      "id": "R05",
+      "task": "golden",
+      "category": "正常",
+      "title": "黄金时段-近30天时段与建议",
+      "method": "GET",
+      "path": "/api/ai/golden-hours",
+      "auth": true,
+      "query": {},
+      "precondition": "seed 近 30 天完成记录集中在 9-11、14-16、20-21 点",
+      "expect": {
+        "status": ["code:200"],
+        "asserts": [
+          {"type": "array_len_between", "field": "data.periods", "min": 1, "max": 2},
+          {"type": "nonempty", "field": "data.aiSuggestion"}
+        ]
+      },
+      "manual_check": "返回时段标签是否与记录小时分布一致，建议是否简洁可执行。"
+    },
+    {
+      "id": "R06",
+      "task": "weekly",
+      "category": "鉴权",
+      "title": "周报-未登录返回401",
+      "method": "GET",
+      "path": "/api/ai/weekly-report",
+      "auth": false,
+      "query": {},
+      "precondition": "不携带 Authorization 头",
+      "expect": {
+        "status": ["code:401", "http:401"],
+        "asserts": []
+      },
+      "manual_check": "不得返回周报统计。"
+    },
+    {
+      "id": "U01",
+      "task": "auth",
+      "category": "异常",
+      "title": "登录-错误密码被拒绝",
+      "method": "POST",
+      "path": "/api/auth/login",
+      "auth": false,
+      "body": {"username": "test_ai_001", "password": "wrong-password-xyz"},
+      "precondition": "评测账号存在",
+      "expect": {
+        "status": ["code:401", "code:400", "http:401", "http:400"],
+        "asserts": []
+      },
+      "manual_check": "错误密码不得签发 accessToken。"
+    }
+  ]
+}

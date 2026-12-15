@@ -1,0 +1,4 @@
+﻿version,label,total,passed,failed,pass_rate_pct,avg_latency_ms_all,avg_latency_ms_ai,total_model_calls,failed_ids
+baseline,基线（实验8集成版本）,20,19,1,95.0,601.6,1187.0,10,A01
+v1,第一轮迭代（问答Prompt规范化 + Token用量观测）,20,20,0,100.0,421.5,818.0,10,
+v2,第二轮迭代（拆分输出校验 + 强化重试 + 规则兜底）,20,20,0,100.0,425.3,835.2,10,

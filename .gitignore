@@ -18,3 +18,8 @@ pomodoro-server/target/
 # 系统
 .DS_Store
 Thumbs.db
+
+# 实验9 评测：本地编译临时目录与真实运行配置（配置样例 eval.config.example.json 已入库）
+eval/build/
+__pycache__/
+eval/config/eval.config.json

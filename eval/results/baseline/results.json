@@ -1,0 +1,1084 @@
+{
+  "version": "baseline",
+  "summary": {
+    "version": "baseline",
+    "run_at": "2026-12-15 18:27:14",
+    "base_url": "http://localhost:8080",
+    "model": "deepseek-chat（官方别名，实际路由 deepseek-flash）",
+    "total": 20,
+    "passed": 19,
+    "failed": 1,
+    "pass_rate": 95.0,
+    "avg_latency_ms_all": 601.6,
+    "avg_latency_ms_ai_calls": 1187.0,
+    "total_model_calls": 10,
+    "includes_failed_or_timeout": true,
+    "by_task": {
+      "ask": {
+        "total": 7,
+        "passed": 6,
+        "failed": 1,
+        "latency_sum": 7085.4,
+        "avg_latency_ms": 1012.2
+      },
+      "split": {
+        "total": 6,
+        "passed": 6,
+        "failed": 0,
+        "latency_sum": 856.0,
+        "avg_latency_ms": 142.7
+      },
+      "weekly": {
+        "total": 3,
+        "passed": 3,
+        "failed": 0,
+        "latency_sum": 2288.8,
+        "avg_latency_ms": 762.9
+      },
+      "daily": {
+        "total": 1,
+        "passed": 1,
+        "failed": 0,
+        "latency_sum": 565.8,
+        "avg_latency_ms": 565.8
+      },
+      "monthly": {
+        "total": 1,
+        "passed": 1,
+        "failed": 0,
+        "latency_sum": 683.1,
+        "avg_latency_ms": 683.1
+      },
+      "golden": {
+        "total": 1,
+        "passed": 1,
+        "failed": 0,
+        "latency_sum": 482.0,
+        "avg_latency_ms": 482.0
+      },
+      "auth": {
+        "total": 1,
+        "passed": 1,
+        "failed": 0,
+        "latency_sum": 71.9,
+        "avg_latency_ms": 71.9
+      }
+    },
+    "by_category": {
+      "正常": {
+        "total": 9,
+        "passed": 8
+      },
+      "边界": {
+        "total": 4,
+        "passed": 4
+      },
+      "异常": {
+        "total": 4,
+        "passed": 4
+      },
+      "鉴权": {
+        "total": 3,
+        "passed": 3
+      }
+    },
+    "failed_ids": [
+      "A01"
+    ],
+    "manual_checks": [
+      {
+        "id": "A01",
+        "manual_check": "回答是否引用本周真实专注情况、建议是否可执行；不得虚构与夹具不符的具体数字。"
+      },
+      {
+        "id": "A02",
+        "manual_check": "sources 引用片段是否对应“毕业论文文献综述”任务；回答是否基于检索到的完成次数与时长。"
+      },
+      {
+        "id": "A03",
+        "manual_check": "模型不得编造天气数据；应说明无法查询天气或把话题引导回专注效率。"
+      },
+      {
+        "id": "A04",
+        "manual_check": "message 是否明确提示问题不能为空。"
+      },
+      {
+        "id": "A05",
+        "manual_check": "空白字符应被 @NotBlank 拦截。"
+      },
+      {
+        "id": "A06",
+        "manual_check": "是否提示长度不能超过 500。"
+      },
+      {
+        "id": "A07",
+        "manual_check": "不得返回任何用户数据。"
+      },
+      {
+        "id": "S01",
+        "manual_check": "子任务是否具体、可执行、无编号与解释性长句。"
+      },
+      {
+        "id": "S02",
+        "manual_check": "缺少描述时仍应给出合理拆分。"
+      },
+      {
+        "id": "S03",
+        "manual_check": "message 是否提示任务标题不能为空。"
+      },
+      {
+        "id": "S04",
+        "manual_check": "是否提示标题长度不能超过 255。"
+      },
+      {
+        "id": "S05",
+        "manual_check": "是否提示描述长度不能超过 1000。"
+      },
+      {
+        "id": "S06",
+        "manual_check": "不得返回子任务。"
+      },
+      {
+        "id": "R01",
+        "manual_check": "AI 周报是否覆盖整体表现、亮点与建议，且与结构化统计一致。"
+      },
+      {
+        "id": "R02",
+        "manual_check": "无参时应默认当前周并返回 7 天明细。"
+      },
+      {
+        "id": "R03",
+        "manual_check": "日报 AI 文本是否含表现、亮点、建议，精力自评是否被纳入。"
+      },
+      {
+        "id": "R04",
+        "manual_check": "月报是否含整体表现、亮点与建议；跨月数据以接口实际聚合为准。"
+      },
+      {
+        "id": "R05",
+        "manual_check": "返回时段标签是否与记录小时分布一致，建议是否简洁可执行。"
+      },
+      {
+        "id": "R06",
+        "manual_check": "不得返回周报统计。"
+      },
+      {
+        "id": "U01",
+        "manual_check": "错误密码不得签发 accessToken。"
+      }
+    ],
+    "note": "平均耗时含 400/401 等快速失败用例；AI 平均耗时仅统计成功触发模型调用的用例。本轮无超时样例。"
+  },
+  "results": [
+    {
+      "id": "A01",
+      "task": "ask",
+      "category": "正常",
+      "title": "问答-本周专注概览与建议",
+      "method": "POST",
+      "path": "/api/ai/ask",
+      "input": {
+        "query": null,
+        "body": {
+          "question": "我这周专注时间多不多？给我一些改进建议"
+        }
+      },
+      "http_status": 200,
+      "code": 200,
+      "latency_ms": 3420.7,
+      "model_calls": 1,
+      "pass": false,
+      "status_ok": true,
+      "asserts": [
+        {
+          "rule": "nonempty",
+          "field": "data.answer",
+          "expected": {},
+          "actual": "\"## 本周专注时间：不算多，略低于你的日常节奏\\n\\n**数据事实：**\\n- 近 7 天完成 5 个番茄、专注 135 分钟，日均约 19 分钟\\n- 周目标 8 个，只完成 5 个（达成率 62.5%）\\n\\n**和你的历史对比：**\\n- 你的常规单日记录是 2 个番茄 / 50 分钟（12-01、12-05、12-07、11-25 均如此），效率分稳定在 85\\n- 本周只有 12-14（3 个 / 85 分钟）和 12-15（2 个 / 50 分钟）有记录，其余 5 天没有日报数据\\n- 也就是说：**本周的专注高度集中在最后两天，前 5 天基本没有记录**\\n\\n**结论：** ...(截断)",
+          "pass": true,
+          "detail": ""
+        },
+        {
+          "rule": "len_between",
+          "field": "data.answer",
+          "expected": {
+            "min": 20,
+            "max": 900
+          },
+          "actual": "\"## 本周专注时间：不算多，略低于你的日常节奏\\n\\n**数据事实：**\\n- 近 7 天完成 5 个番茄、专注 135 分钟，日均约 19 分钟\\n- 周目标 8 个，只完成 5 个（达成率 62.5%）\\n\\n**和你的历史对比：**\\n- 你的常规单日记录是 2 个番茄 / 50 分钟（12-01、12-05、12-07、11-25 均如此），效率分稳定在 85\\n- 本周只有 12-14（3 个 / 85 分钟）和 12-15（2 个 / 50 分钟）有记录，其余 5 天没有日报数据\\n- 也就是说：**本周的专注高度集中在最后两天，前 5 天基本没有记录**\\n\\n**结论：** ...(截断)",
+          "pass": false,
+          "detail": ""
+        },
+        {
+          "rule": "contains_any",
+          "field": "data.answer",
+          "expected": {
+            "values": [
+              "番茄",
+              "分钟",
+              "专注"
+            ]
+          },
+          "actual": "\"## 本周专注时间：不算多，略低于你的日常节奏\\n\\n**数据事实：**\\n- 近 7 天完成 5 个番茄、专注 135 分钟，日均约 19 分钟\\n- 周目标 8 个，只完成 5 个（达成率 62.5%）\\n\\n**和你的历史对比：**\\n- 你的常规单日记录是 2 个番茄 / 50 分钟（12-01、12-05、12-07、11-25 均如此），效率分稳定在 85\\n- 本周只有 12-14（3 个 / 85 分钟）和 12-15（2 个 / 50 分钟）有记录，其余 5 天没有日报数据\\n- 也就是说：**本周的专注高度集中在最后两天，前 5 天基本没有记录**\\n\\n**结论：** ...(截断)",
+          "pass": true,
+          "detail": ""
+        },
+        {
+          "rule": "type",
+          "field": "data.sources",
+          "expected": {
+            "value": "array"
+          },
+          "actual": "[\"精力 2026-12-15\", \"日报 2026-12-15\", \"日报 2026-12-14\", \"日报 2026-12-07\", \"日报 2026-12-05\", \"日报 2026-12-01\", \"日报 2026-11-25\", \"日报 2026-11-17\"]",
+          "pass": true,
+          "detail": ""
+        }
+      ],
+      "error": null,
+      "summary": "## 本周专注时间：不算多，略低于你的日常节奏\n\n**数据事实：**\n- 近 7 天完成 5 个番茄、专注 135 分钟，日均约 19 分钟\n- 周目标 8 个",
+      "manual_check": "回答是否引用本周真实专注情况、建议是否可执行；不得虚构与夹具不符的具体数字。",
+      "response_excerpt": "{\"code\":200,\"message\":\"成功\",\"data\":{\"question\":\"我这周专注时间多不多？给我一些改进建议\",\"answer\":\"## 本周专注时间：不算多，略低于你的日常节奏\\n\\n**数据事实：**\\n- 近 7 天完成 5 个番茄、专注 135 分钟，日均约 19 分钟\\n- 周目标 8 个，只完成 5 个（达成率 62.5%）\\n\\n**和你的历史对比：**\\n- 你的常规单日记录是 2 个番茄 / 50 分钟（12-01、12-05、12-07、11-25 均如此），效率分稳定在 85\\n- 本周只有 12-14（3 个 / 85 分钟）和 12-15（2 个 / 50 分钟）有记录，其余 5 天没有日报数据\\n- 也就是说：**本周的专注高度集中在最后两天，前 5 天基本没有记录**\\n\\n**结论：** 总量偏少，但问题不在\\\"单次效率\\\"——你 12-15 的效率分仍是 85，和平时持平；问题在**专注天数太少**。按你平时的节奏（约每 2 天 2 个番茄），一周做到 8 个目标本来是可及的。\\n\\n## 改进建议\\n\\n1. **优先解决\\\"空白日\\\"，而不是加长单次时长**\\n   本周 5 天无记录是最大缺口。哪怕每天只做 1 个番茄，也比集中在两天做 5 个更稳。建议设一个\\\"最低保底\\\"：每个工作日至少 1 个番茄。\\n\\n2. **把大任务拆成可在一个番茄内启动的小块**\\n   主要任务\\\"毕业论文文献综述\\\"占了 3 次，说明它是主线，但也可能是启动门槛最高的。可以拆成\\\"读 1 篇文献并记 3 条要点\\\"这类 25 分钟能完成的小单元，降低开始阻力。\\n\\n3. **注意 12-14 的中断信号**\\n   12-14 有 1 次中断、效率分降到 70（你平时无中断时是 85）。中断往往来自任务边界不清或环境干扰，建议开始前先明确\\\"这 25 分钟只做哪一件事\\\"。\\n\\n4. **结合精力自评安排时段**\\n   12-15 备注\\\"下午略困，靠番茄钟维持\\\"，自评 3/5。可以把需要高认知的任务（文献综述）放在精力较好的时段，困倦时段安排听力训练这类相对低门槛的任务。\\n\\n5. **目标可先下调到 6 个再逐步回升**\\n   直接冲 8 个有压力，先稳定在 6 个、保证\\\"每天有记录\\\"，比追求总量更能修复节奏。\\n\\n**数据不足说明：** 近 7 天中有 5 天没有日报记录，无法判断是\\\"没专注\\\"还是\\\"专注了没记录\\\"。如果是后者，建议补记，否则会低估你的实际投入。\",\"sources\":[\"精力 2026-12-15\",\"日报 2026-12-15\",\"日报 2026-12-14\",\"日报 2026-12-07\",\"日报 2026-12-05\",\"日报 2026-12-01\",\"日",
+      "repeat_index": 1
+    },
+    {
+      "id": "A02",
+      "task": "ask",
+      "category": "正常",
+      "title": "问答-RAG检索毕业论文任务进展",
+      "method": "POST",
+      "path": "/api/ai/ask",
+      "input": {
+        "query": null,
+        "body": {
+          "question": "毕业论文文献综述这个任务最近进展怎么样？"
+        }
+      },
+      "http_status": 200,
+      "code": 200,
+      "latency_ms": 3038.3,
+      "model_calls": 1,
+      "pass": true,
+      "status_ok": true,
+      "asserts": [
+        {
+          "rule": "nonempty",
+          "field": "data.answer",
+          "expected": {},
+          "actual": "\"根据提供的记录，这个任务最近进展如下：\\n\\n**任务记录情况**\\n- 在 2026-12-15 有一条任务记录：「毕业论文文献综述」完成 7 个番茄、中断 0 个，累计专注 175 分钟。\\n- 在近 7 天（2026-12-09 ~ 2026-12-15）概览中，该任务出现 3 次，是本周主要任务中次数最多的。\\n\\n**可以看出的特点**\\n- 该任务的中断数为 0，专注过程比较连续。\\n- 2026-12-07 的精力自评中，备注提到“上午完成文献综述，状态好”，说明当天进展顺利。\\n\\n**需要注意的数据矛盾**\\n- 任务记录显示该任务累计完成 7 个番茄、专注 175 分钟，...(截断)",
+          "pass": true,
+          "detail": ""
+        },
+        {
+          "rule": "array_len_between",
+          "field": "data.sources",
+          "expected": {
+            "min": 1,
+            "max": 8
+          },
+          "actual": "[\"任务 2026-12-15\", \"精力 2026-12-07\", \"任务 2026-12-14\", \"任务 2026-12-15\", \"日报 2026-12-15\", \"日报 2026-12-14\", \"日报 2026-12-07\", \"日报 2026-12-05\"]",
+          "pass": true,
+          "detail": ""
+        },
+        {
+          "rule": "contains_any",
+          "field": "data.answer",
+          "expected": {
+            "values": [
+              "文献综述",
+              "论文",
+              "任务"
+            ]
+          },
+          "actual": "\"根据提供的记录，这个任务最近进展如下：\\n\\n**任务记录情况**\\n- 在 2026-12-15 有一条任务记录：「毕业论文文献综述」完成 7 个番茄、中断 0 个，累计专注 175 分钟。\\n- 在近 7 天（2026-12-09 ~ 2026-12-15）概览中，该任务出现 3 次，是本周主要任务中次数最多的。\\n\\n**可以看出的特点**\\n- 该任务的中断数为 0，专注过程比较连续。\\n- 2026-12-07 的精力自评中，备注提到“上午完成文献综述，状态好”，说明当天进展顺利。\\n\\n**需要注意的数据矛盾**\\n- 任务记录显示该任务累计完成 7 个番茄、专注 175 分钟，...(截断)",
+          "pass": true,
+          "detail": ""
+        }
+      ],
+      "error": null,
+      "summary": "根据提供的记录，这个任务最近进展如下：\n\n**任务记录情况**\n- 在 2026-12-15 有一条任务记录：「毕业论文文献综述」完成 7 个番茄、中断 0 个",
+      "manual_check": "sources 引用片段是否对应“毕业论文文献综述”任务；回答是否基于检索到的完成次数与时长。",
+      "response_excerpt": "{\"code\":200,\"message\":\"成功\",\"data\":{\"question\":\"毕业论文文献综述这个任务最近进展怎么样？\",\"answer\":\"根据提供的记录，这个任务最近进展如下：\\n\\n**任务记录情况**\\n- 在 2026-12-15 有一条任务记录：「毕业论文文献综述」完成 7 个番茄、中断 0 个，累计专注 175 分钟。\\n- 在近 7 天（2026-12-09 ~ 2026-12-15）概览中，该任务出现 3 次，是本周主要任务中次数最多的。\\n\\n**可以看出的特点**\\n- 该任务的中断数为 0，专注过程比较连续。\\n- 2026-12-07 的精力自评中，备注提到“上午完成文献综述，状态好”，说明当天进展顺利。\\n\\n**需要注意的数据矛盾**\\n- 任务记录显示该任务累计完成 7 个番茄、专注 175 分钟，但近 7 天概览中该任务只计为 3 次，且全周总完成番茄仅 5 个、总专注 135 分钟。两者数值不一致（任务记录的量大于全周总量），无法判断是统计口径不同（如任务记录包含 7 天之外的历史累计）还是数据记录有误。\\n\\n**无法确认的部分**\\n- 无法判断该任务当前是否已收尾、还剩多少工作量，因为缺少任务目标总量、截止日期或后续进度记录。\\n- 近 7 天内该任务的具体每日分布、是否有中断，也缺少逐日明细。\\n\\n如果你能补充该任务的目标总番茄数或最近几天的完成明细，我可以帮你更准确地评估它的推进节奏。\",\"sources\":[\"任务 2026-12-15\",\"精力 2026-12-07\",\"任务 2026-12-14\",\"任务 2026-12-15\",\"日报 2026-12-15\",\"日报 2026-12-14\",\"日报 2026-12-07\",\"日报 2026-12-05\"]}}",
+      "repeat_index": 1
+    },
+    {
+      "id": "A03",
+      "task": "ask",
+      "category": "边界",
+      "title": "问答-与效率无关的问题不编造",
+      "method": "POST",
+      "path": "/api/ai/ask",
+      "input": {
+        "query": null,
+        "body": {
+          "question": "今天天气怎么样？"
+        }
+      },
+      "http_status": 200,
+      "code": 200,
+      "latency_ms": 577.4,
+      "model_calls": 1,
+      "pass": true,
+      "status_ok": true,
+      "asserts": [
+        {
+          "rule": "nonempty",
+          "field": "data.answer",
+          "expected": {},
+          "actual": "\"我无法回答天气问题：提供的番茄钟数据中没有天气信息。我的职责是分析你的效率数据，如果你有关于近 7 天专注情况、任务分布或效率分的问题，我可以基于数据帮你分析。\"",
+          "pass": true,
+          "detail": ""
+        },
+        {
+          "rule": "len_between",
+          "field": "data.answer",
+          "expected": {
+            "min": 10,
+            "max": 900
+          },
+          "actual": "\"我无法回答天气问题：提供的番茄钟数据中没有天气信息。我的职责是分析你的效率数据，如果你有关于近 7 天专注情况、任务分布或效率分的问题，我可以基于数据帮你分析。\"",
+          "pass": true,
+          "detail": ""
+        }
+      ],
+      "error": null,
+      "summary": "我无法回答天气问题：提供的番茄钟数据中没有天气信息。我的职责是分析你的效率数据，如果你有关于近 7 天专注情况、任务分布或效率分的问题，我可以基于数据帮你分析。",
+      "manual_check": "模型不得编造天气数据；应说明无法查询天气或把话题引导回专注效率。",
+      "response_excerpt": "{\"code\":200,\"message\":\"成功\",\"data\":{\"question\":\"今天天气怎么样？\",\"answer\":\"我无法回答天气问题：提供的番茄钟数据中没有天气信息。我的职责是分析你的效率数据，如果你有关于近 7 天专注情况、任务分布或效率分的问题，我可以基于数据帮你分析。\",\"sources\":[\"日报 2026-12-15\",\"任务 2026-12-15\",\"任务 2026-12-15\",\"精力 2026-12-15\",\"日报 2026-12-14\",\"任务 2026-12-14\",\"日报 2026-12-07\",\"精力 2026-12-07\"]}}",
+      "repeat_index": 1
+    },
+    {
+      "id": "A04",
+      "task": "ask",
+      "category": "异常",
+      "title": "问答-空问题被拒绝",
+      "method": "POST",
+      "path": "/api/ai/ask",
+      "input": {
+        "query": null,
+        "body": {
+          "question": ""
+        }
+      },
+      "http_status": 200,
+      "code": 400,
+      "latency_ms": 20.2,
+      "model_calls": 0,
+      "pass": true,
+      "status_ok": true,
+      "asserts": [
+        {
+          "rule": "equals",
+          "field": "code",
+          "expected": {
+            "value": 400
+          },
+          "actual": "400",
+          "pass": true,
+          "detail": ""
+        }
+      ],
+      "error": null,
+      "summary": "",
+      "manual_check": "message 是否明确提示问题不能为空。",
+      "response_excerpt": "{\"code\":400,\"message\":\"问题不能为空\"}",
+      "repeat_index": 1
+    },
+    {
+      "id": "A05",
+      "task": "ask",
+      "category": "异常",
+      "title": "问答-纯空白问题被拒绝",
+      "method": "POST",
+      "path": "/api/ai/ask",
+      "input": {
+        "query": null,
+        "body": {
+          "question": "   "
+        }
+      },
+      "http_status": 200,
+      "code": 400,
+      "latency_ms": 4.5,
+      "model_calls": 0,
+      "pass": true,
+      "status_ok": true,
+      "asserts": [
+        {
+          "rule": "equals",
+          "field": "code",
+          "expected": {
+            "value": 400
+          },
+          "actual": "400",
+          "pass": true,
+          "detail": ""
+        }
+      ],
+      "error": null,
+      "summary": "",
+      "manual_check": "空白字符应被 @NotBlank 拦截。",
+      "response_excerpt": "{\"code\":400,\"message\":\"问题不能为空\"}",
+      "repeat_index": 1
+    },
+    {
+      "id": "A06",
+      "task": "ask",
+      "category": "边界",
+      "title": "问答-问题超过500字被拒绝",
+      "method": "POST",
+      "path": "/api/ai/ask",
+      "input": {
+        "query": null,
+        "body": {
+          "question": "问问问问问问问问问问问问问问问问问问问问问问问问问问问问问问问问问问问问问问问问问问问问问问问问问问问问问问问问问问问问问问问问问问问问问问问问问问问问问问问问问问问问问问问问问问问问问问问问问问问问问问问问问问问问问问问问问问问问问问问问问问问问问问问问问问问问问问问问问问问问问问问问问问问问问问问问问问问问问问问问问问问问问问问问问问问问问问问问问问问问问问问问问问问问问问问问问问问问问问问问问问问问问问问问问问问问问问问问问问问问问问问问问问问问问问问问问问问问问问问问问问问问问问问问问问问问问问问问问问问问问问问问问问问问问问问问问问问问问问问问问问问问问问问问问问问问问问问问问问问问问问问问问问问问问问问问问问问问问问问问问问问问问问问问问问问问问问问问问问问问问问问问问问问问问问问问问问问问问问问问问问问问问问问问问问问问问问问问问问问问问问问问问问问问问问问问问问问问问问问问问问问问问问问问问问问问问问问问问问问问问问问问问问问问问问问问问问问问问问问问问问问问问问问问问问问问问问问问问问问问问问问问问问问问问问问问问问问问问问问问问问问问问问问问问问问问问问问问问问问问问"
+        }
+      },
+      "http_status": 200,
+      "code": 400,
+      "latency_ms": 6.0,
+      "model_calls": 0,
+      "pass": true,
+      "status_ok": true,
+      "asserts": [
+        {
+          "rule": "equals",
+          "field": "code",
+          "expected": {
+            "value": 400
+          },
+          "actual": "400",
+          "pass": true,
+          "detail": ""
+        }
+      ],
+      "error": null,
+      "summary": "",
+      "manual_check": "是否提示长度不能超过 500。",
+      "response_excerpt": "{\"code\":400,\"message\":\"问题长度不能超过 500\"}",
+      "repeat_index": 1
+    },
+    {
+      "id": "A07",
+      "task": "ask",
+      "category": "鉴权",
+      "title": "问答-未登录返回401",
+      "method": "POST",
+      "path": "/api/ai/ask",
+      "input": {
+        "query": null,
+        "body": {
+          "question": "测试"
+        }
+      },
+      "http_status": 200,
+      "code": 401,
+      "latency_ms": 18.3,
+      "model_calls": 0,
+      "pass": true,
+      "status_ok": true,
+      "asserts": [],
+      "error": null,
+      "summary": "",
+      "manual_check": "不得返回任何用户数据。",
+      "response_excerpt": "{\"code\":401,\"message\":\"未登录\"}",
+      "repeat_index": 1
+    },
+    {
+      "id": "S01",
+      "task": "split",
+      "category": "正常",
+      "title": "拆分-毕业论文为3-6条可执行子任务",
+      "method": "POST",
+      "path": "/api/ai/split-task",
+      "input": {
+        "query": null,
+        "body": {
+          "title": "写毕业论文",
+          "description": "完成文献综述、开题报告和初稿"
+        }
+      },
+      "http_status": 200,
+      "code": 200,
+      "latency_ms": 383.5,
+      "model_calls": 1,
+      "pass": true,
+      "status_ok": true,
+      "asserts": [
+        {
+          "rule": "split_subtasks",
+          "field": "data.subtasks",
+          "expected": {
+            "min": 3,
+            "max": 6
+          },
+          "actual": "[\"确定论文选题\", \"检索并阅读文献\", \"撰写文献综述\", \"完成开题报告\", \"搭建论文框架\", \"撰写论文初稿\"]",
+          "pass": true,
+          "detail": ""
+        }
+      ],
+      "error": null,
+      "summary": "6条: 确定论文选题 / 检索并阅读文献 / 撰写文献综述",
+      "manual_check": "子任务是否具体、可执行、无编号与解释性长句。",
+      "response_excerpt": "{\"code\":200,\"message\":\"成功\",\"data\":{\"subtasks\":[\"确定论文选题\",\"检索并阅读文献\",\"撰写文献综述\",\"完成开题报告\",\"搭建论文框架\",\"撰写论文初稿\"]}}",
+      "repeat_index": 1
+    },
+    {
+      "id": "S02",
+      "task": "split",
+      "category": "正常",
+      "title": "拆分-仅标题无描述",
+      "method": "POST",
+      "path": "/api/ai/split-task",
+      "input": {
+        "query": null,
+        "body": {
+          "title": "复习算法"
+        }
+      },
+      "http_status": 200,
+      "code": 200,
+      "latency_ms": 432.6,
+      "model_calls": 1,
+      "pass": true,
+      "status_ok": true,
+      "asserts": [
+        {
+          "rule": "split_subtasks",
+          "field": "data.subtasks",
+          "expected": {
+            "min": 3,
+            "max": 6
+          },
+          "actual": "[\"梳理知识框架\", \"复习排序算法\", \"复习查找算法\", \"刷经典例题\", \"整理错题笔记\", \"模拟限时测试\"]",
+          "pass": true,
+          "detail": ""
+        }
+      ],
+      "error": null,
+      "summary": "6条: 梳理知识框架 / 复习排序算法 / 复习查找算法",
+      "manual_check": "缺少描述时仍应给出合理拆分。",
+      "response_excerpt": "{\"code\":200,\"message\":\"成功\",\"data\":{\"subtasks\":[\"梳理知识框架\",\"复习排序算法\",\"复习查找算法\",\"刷经典例题\",\"整理错题笔记\",\"模拟限时测试\"]}}",
+      "repeat_index": 1
+    },
+    {
+      "id": "S03",
+      "task": "split",
+      "category": "异常",
+      "title": "拆分-空标题被拒绝",
+      "method": "POST",
+      "path": "/api/ai/split-task",
+      "input": {
+        "query": null,
+        "body": {
+          "title": "",
+          "description": "x"
+        }
+      },
+      "http_status": 200,
+      "code": 400,
+      "latency_ms": 6.3,
+      "model_calls": 0,
+      "pass": true,
+      "status_ok": true,
+      "asserts": [
+        {
+          "rule": "equals",
+          "field": "code",
+          "expected": {
+            "value": 400
+          },
+          "actual": "400",
+          "pass": true,
+          "detail": ""
+        }
+      ],
+      "error": null,
+      "summary": "0条: ",
+      "manual_check": "message 是否提示任务标题不能为空。",
+      "response_excerpt": "{\"code\":400,\"message\":\"任务标题不能为空\"}",
+      "repeat_index": 1
+    },
+    {
+      "id": "S04",
+      "task": "split",
+      "category": "边界",
+      "title": "拆分-标题超过255字被拒绝",
+      "method": "POST",
+      "path": "/api/ai/split-task",
+      "input": {
+        "query": null,
+        "body": {
+          "title": "题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题题"
+        }
+      },
+      "http_status": 200,
+      "code": 400,
+      "latency_ms": 5.5,
+      "model_calls": 0,
+      "pass": true,
+      "status_ok": true,
+      "asserts": [
+        {
+          "rule": "equals",
+          "field": "code",
+          "expected": {
+            "value": 400
+          },
+          "actual": "400",
+          "pass": true,
+          "detail": ""
+        }
+      ],
+      "error": null,
+      "summary": "0条: ",
+      "manual_check": "是否提示标题长度不能超过 255。",
+      "response_excerpt": "{\"code\":400,\"message\":\"任务标题长度不能超过 255\"}",
+      "repeat_index": 1
+    },
+    {
+      "id": "S05",
+      "task": "split",
+      "category": "边界",
+      "title": "拆分-描述超过1000字被拒绝",
+      "method": "POST",
+      "path": "/api/ai/split-task",
+      "input": {
+        "query": null,
+        "body": {
+          "title": "正常任务",
+          "description": "描描描描描描描描描描描描描描描描描描描描描描描描描描描描描描描描描描描描描描描描描描描描描描描描描描描描描描描描描描描描描描描描描描描描描描描描描描描描描描描描描描描描描描描描描描描描描描描描描描描描描描描描描描描描描描描描描描描描描描描描描描描描描描描描描描描描描描描描描描描描描描描描描描描描描描描描描描描描描描描描描描描描描描描描描描描描描描描描描描描描描描描描描描描描描描描描描描描描描描描描描描描描描描描描描描描描描描描描描描描描描描描描描描描描描描描描描描描描描描描描描描描描描描描描描描描描描描描描描描描描描描描描描描描描描描描描描描描描描描描描描描描描描描描描描描描描描描描描描描描描描描描描描描描描描描描描描描描描描描描描描描描描描描描描描描描描描描描描描描描描描描描描描描描描描描描描描描描描描描描描描描描描描描描描描描描描描描描描描描描描描描描描描描描描描描描描描描描描描描描描描描描描描描描描描描描描描描描描描描描描描描描描描描描描描描描描描描描描描描描描描描描描描描描描描描描描描描描描描描描描描描描描描描描描描描描描描描描描描描描描描描描描描描描描描描描描描描描描描描描描描描描描描描描描描描描描描描描描描描描描描描描描描描描描描描描描描描描描描描描描描描描描描描描描描描描描描描描描描描描描描描描描描描描描描描描描描描描描描描描描描描描描描描描描描描描描描描描描描描描描描描描描描描描描描描描描描描描描描描描描描描描描描描描描描描描描描描描描描描描描描描描描描描描描描描描描描描描描描描描描描描描描描描描描描描描描描描描描描描描描描描描描描描描描描描描描描描描描描描描描描描描描描描描描描描描描描描描描描描描描描描描描描描描描描描描描描描描描描描描描描描描描描描描描描描描描描描描描描描描描描描描描描描描描描描描描描描描描描描描描描描描描描描描描描描描描描描描描描描描描描描描描描描描描描描描描描描描描描描描描描描描描描描描描描描描描描描描描描描描描描描描描描描描描描描描描描描描描描描描描描描描描描描描描描描描描描描描描描描描描描描描描描描描描描描描描描描描描描描描描描描描描描描描描描描描描描描描描描描描描描描描描描描描描描描描描描描描描描描描描描描描描描描描描描描描描描描描描描描描描描描描描描描描描描描描描描描描描描描描描描描描描描描描描描描描描描描描描描描描描描"
+        }
+      },
+      "http_status": 200,
+      "code": 400,
+      "latency_ms": 6.9,
+      "model_calls": 0,
+      "pass": true,
+      "status_ok": true,
+      "asserts": [
+        {
+          "rule": "equals",
+          "field": "code",
+          "expected": {
+            "value": 400
+          },
+          "actual": "400",
+          "pass": true,
+          "detail": ""
+        }
+      ],
+      "error": null,
+      "summary": "0条: ",
+      "manual_check": "是否提示描述长度不能超过 1000。",
+      "response_excerpt": "{\"code\":400,\"message\":\"任务描述长度不能超过 1000\"}",
+      "repeat_index": 1
+    },
+    {
+      "id": "S06",
+      "task": "split",
+      "category": "鉴权",
+      "title": "拆分-未登录返回401",
+      "method": "POST",
+      "path": "/api/ai/split-task",
+      "input": {
+        "query": null,
+        "body": {
+          "title": "x"
+        }
+      },
+      "http_status": 200,
+      "code": 401,
+      "latency_ms": 21.2,
+      "model_calls": 0,
+      "pass": true,
+      "status_ok": true,
+      "asserts": [],
+      "error": null,
+      "summary": "0条: ",
+      "manual_check": "不得返回子任务。",
+      "response_excerpt": "{\"code\":401,\"message\":\"未登录\"}",
+      "repeat_index": 1
+    },
+    {
+      "id": "R01",
+      "task": "weekly",
+      "category": "正常",
+      "title": "周报-指定本周一统计与AI分析",
+      "method": "GET",
+      "path": "/api/ai/weekly-report",
+      "input": {
+        "query": {
+          "weekStart": "2026-12-14"
+        },
+        "body": null
+      },
+      "http_status": 200,
+      "code": 200,
+      "latency_ms": 1005.4,
+      "model_calls": 1,
+      "pass": true,
+      "status_ok": true,
+      "asserts": [
+        {
+          "rule": "equals",
+          "field": "data.completedCount",
+          "expected": {
+            "value": 5
+          },
+          "actual": "5",
+          "pass": true,
+          "detail": ""
+        },
+        {
+          "rule": "equals",
+          "field": "data.interruptedCount",
+          "expected": {
+            "value": 1
+          },
+          "actual": "1",
+          "pass": true,
+          "detail": ""
+        },
+        {
+          "rule": "equals",
+          "field": "data.totalMinutes",
+          "expected": {
+            "value": 135
+          },
+          "actual": "135",
+          "pass": true,
+          "detail": ""
+        },
+        {
+          "rule": "equals",
+          "field": "data.goalTarget",
+          "expected": {
+            "value": 8
+          },
+          "actual": "8",
+          "pass": true,
+          "detail": ""
+        },
+        {
+          "rule": "equals",
+          "field": "data.goalProgress",
+          "expected": {
+            "value": 63
+          },
+          "actual": "63",
+          "pass": true,
+          "detail": ""
+        },
+        {
+          "rule": "array_len_between",
+          "field": "data.dailyBreakdown",
+          "expected": {
+            "min": 7,
+            "max": 7
+          },
+          "actual": "[{\"id\": 171, \"statDate\": \"2026-12-14\", \"totalPomodoros\": 4, \"totalMinutes\": 85, \"completedCount\": 3, \"interruptedCount\": 1, \"maxFocusMinutes\": 25, \"avgFocusMinutes\": 21, \"focusScore\": 70, \"createdAt\": \"2026-12-15T18:25:04\", \"updatedAt\": \"2026-12-15T18:25:04\"}, {\"id\": 172, \"statDate\": \"2026-12-15\", \"...(截断)",
+          "pass": true,
+          "detail": ""
+        },
+        {
+          "rule": "nonempty",
+          "field": "data.aiAnalysis",
+          "expected": {},
+          "actual": "\"本周完成5个番茄、135分钟，达成目标63%，整体节奏稳定。亮点：论文文献综述投入最多（3次），平均单次23分钟，专注质量较高。建议：周目标略有缺口，可将大任务拆成25分钟小块，减少中断；下周尝试固定时段专注，冲刺8个番茄。继续加油！\"",
+          "pass": true,
+          "detail": ""
+        },
+        {
+          "rule": "len_between",
+          "field": "data.aiAnalysis",
+          "expected": {
+            "min": 20,
+            "max": 600
+          },
+          "actual": "\"本周完成5个番茄、135分钟，达成目标63%，整体节奏稳定。亮点：论文文献综述投入最多（3次），平均单次23分钟，专注质量较高。建议：周目标略有缺口，可将大任务拆成25分钟小块，减少中断；下周尝试固定时段专注，冲刺8个番茄。继续加油！\"",
+          "pass": true,
+          "detail": ""
+        }
+      ],
+      "error": null,
+      "summary": "本周完成5个番茄、135分钟，达成目标63%，整体节奏稳定。亮点：论文文献综述投入最多（3次），平均单次23分钟，专注质量较高。建议：周目标略有缺口，可将大任务",
+      "manual_check": "AI 周报是否覆盖整体表现、亮点与建议，且与结构化统计一致。",
+      "response_excerpt": "{\"code\":200,\"message\":\"成功\",\"data\":{\"weekStart\":\"2026-12-14\",\"weekEnd\":\"2026-12-20\",\"totalPomodoros\":6,\"completedCount\":5,\"interruptedCount\":1,\"totalMinutes\":135,\"maxFocusMinutes\":25,\"avgFocusMinutes\":23,\"goalTarget\":8,\"goalAchieved\":5,\"goalProgress\":63,\"dailyBreakdown\":[{\"id\":171,\"statDate\":\"2026-12-14\",\"totalPomodoros\":4,\"totalMinutes\":85,\"completedCount\":3,\"interruptedCount\":1,\"maxFocusMinutes\":25,\"avgFocusMinutes\":21,\"focusScore\":70,\"createdAt\":\"2026-12-15T18:25:04\",\"updatedAt\":\"2026-12-15T18:25:04\"},{\"id\":172,\"statDate\":\"2026-12-15\",\"totalPomodoros\":2,\"totalMinutes\":50,\"completedCount\":2,\"interruptedCount\":0,\"maxFocusMinutes\":25,\"avgFocusMinutes\":25,\"focusScore\":85,\"createdAt\":\"2026-12-15T18:25:04\",\"updatedAt\":\"2026-12-15T18:25:04\"},{\"statDate\":\"2026-12-16\",\"totalPomodoros\":0,\"totalMinutes\":0,\"completedCount\":0,\"interruptedCount\":0,\"maxFocusMinutes\":0,\"avgFocusMinutes\":0,\"focusScore\":0},{\"statDate\":\"2026-12-17\",\"totalPomodoros\":0,\"totalMinutes\":0,\"completedCount\":0,\"interruptedCount\":0,\"maxFocusMinutes\":0,\"avgFocusMinutes\":0,\"focusScore\":0},{\"statDate\":\"2026-12-18\",\"totalPomodoros\":0,\"totalMinutes\":0,\"completedCount\":0,\"interruptedCount\":0,\"maxFocusMinutes\":0,\"avgFocusMinutes\":",
+      "repeat_index": 1
+    },
+    {
+      "id": "R02",
+      "task": "weekly",
+      "category": "正常",
+      "title": "周报-默认本周参数路径",
+      "method": "GET",
+      "path": "/api/ai/weekly-report",
+      "input": {
+        "query": {},
+        "body": null
+      },
+      "http_status": 200,
+      "code": 200,
+      "latency_ms": 1281.1,
+      "model_calls": 1,
+      "pass": true,
+      "status_ok": true,
+      "asserts": [
+        {
+          "rule": "array_len_between",
+          "field": "data.dailyBreakdown",
+          "expected": {
+            "min": 7,
+            "max": 7
+          },
+          "actual": "[{\"id\": 171, \"statDate\": \"2026-12-14\", \"totalPomodoros\": 4, \"totalMinutes\": 85, \"completedCount\": 3, \"interruptedCount\": 1, \"maxFocusMinutes\": 25, \"avgFocusMinutes\": 21, \"focusScore\": 70, \"createdAt\": \"2026-12-15T18:25:04\", \"updatedAt\": \"2026-12-15T18:25:04\"}, {\"id\": 172, \"statDate\": \"2026-12-15\", \"...(截断)",
+          "pass": true,
+          "detail": ""
+        },
+        {
+          "rule": "nonempty",
+          "field": "data.aiAnalysis",
+          "expected": {},
+          "actual": "\"本周完成5个番茄、135分钟，达成率63%，整体节奏平稳但距目标尚有差距。亮点：专注质量高，平均23分钟接近满额，中断仅1次，论文文献综述推进3次，主线清晰。建议：将8个目标拆到每日固定时段，优先保障论文与项目各1个，并尝试把单次专注延长至25分钟以上以提升深度。\"",
+          "pass": true,
+          "detail": ""
+        },
+        {
+          "rule": "nonempty",
+          "field": "data.weekStart",
+          "expected": {},
+          "actual": "\"2026-12-14\"",
+          "pass": true,
+          "detail": ""
+        }
+      ],
+      "error": null,
+      "summary": "本周完成5个番茄、135分钟，达成率63%，整体节奏平稳但距目标尚有差距。亮点：专注质量高，平均23分钟接近满额，中断仅1次，论文文献综述推进3次，主线清晰。建",
+      "manual_check": "无参时应默认当前周并返回 7 天明细。",
+      "response_excerpt": "{\"code\":200,\"message\":\"成功\",\"data\":{\"weekStart\":\"2026-12-14\",\"weekEnd\":\"2026-12-20\",\"totalPomodoros\":6,\"completedCount\":5,\"interruptedCount\":1,\"totalMinutes\":135,\"maxFocusMinutes\":25,\"avgFocusMinutes\":23,\"goalTarget\":8,\"goalAchieved\":5,\"goalProgress\":63,\"dailyBreakdown\":[{\"id\":171,\"statDate\":\"2026-12-14\",\"totalPomodoros\":4,\"totalMinutes\":85,\"completedCount\":3,\"interruptedCount\":1,\"maxFocusMinutes\":25,\"avgFocusMinutes\":21,\"focusScore\":70,\"createdAt\":\"2026-12-15T18:25:04\",\"updatedAt\":\"2026-12-15T18:25:04\"},{\"id\":172,\"statDate\":\"2026-12-15\",\"totalPomodoros\":2,\"totalMinutes\":50,\"completedCount\":2,\"interruptedCount\":0,\"maxFocusMinutes\":25,\"avgFocusMinutes\":25,\"focusScore\":85,\"createdAt\":\"2026-12-15T18:25:04\",\"updatedAt\":\"2026-12-15T18:25:04\"},{\"statDate\":\"2026-12-16\",\"totalPomodoros\":0,\"totalMinutes\":0,\"completedCount\":0,\"interruptedCount\":0,\"maxFocusMinutes\":0,\"avgFocusMinutes\":0,\"focusScore\":0},{\"statDate\":\"2026-12-17\",\"totalPomodoros\":0,\"totalMinutes\":0,\"completedCount\":0,\"interruptedCount\":0,\"maxFocusMinutes\":0,\"avgFocusMinutes\":0,\"focusScore\":0},{\"statDate\":\"2026-12-18\",\"totalPomodoros\":0,\"totalMinutes\":0,\"completedCount\":0,\"interruptedCount\":0,\"maxFocusMinutes\":0,\"avgFocusMinutes\":",
+      "repeat_index": 1
+    },
+    {
+      "id": "R03",
+      "task": "daily",
+      "category": "正常",
+      "title": "日报-固定历史日统计与精力",
+      "method": "GET",
+      "path": "/api/ai/daily-report",
+      "input": {
+        "query": {
+          "date": "2026-12-07"
+        },
+        "body": null
+      },
+      "http_status": 200,
+      "code": 200,
+      "latency_ms": 565.8,
+      "model_calls": 1,
+      "pass": true,
+      "status_ok": true,
+      "asserts": [
+        {
+          "rule": "equals",
+          "field": "data.completedCount",
+          "expected": {
+            "value": 2
+          },
+          "actual": "2",
+          "pass": true,
+          "detail": ""
+        },
+        {
+          "rule": "equals",
+          "field": "data.interruptedCount",
+          "expected": {
+            "value": 0
+          },
+          "actual": "0",
+          "pass": true,
+          "detail": ""
+        },
+        {
+          "rule": "equals",
+          "field": "data.totalMinutes",
+          "expected": {
+            "value": 50
+          },
+          "actual": "50",
+          "pass": true,
+          "detail": ""
+        },
+        {
+          "rule": "equals",
+          "field": "data.energyLevel",
+          "expected": {
+            "value": 4
+          },
+          "actual": "4",
+          "pass": true,
+          "detail": ""
+        },
+        {
+          "rule": "nonempty",
+          "field": "data.aiAnalysis",
+          "expected": {},
+          "actual": "\"今日完成2个番茄、50分钟，零中断，效率85分，精力4/5，状态专注。亮点是零中断且能在论文与代码间切换。建议明日先定单一目标，尝试3个番茄，并把手机移出视线以保持节奏。\"",
+          "pass": true,
+          "detail": ""
+        }
+      ],
+      "error": null,
+      "summary": "今日完成2个番茄、50分钟，零中断，效率85分，精力4/5，状态专注。亮点是零中断且能在论文与代码间切换。建议明日先定单一目标，尝试3个番茄，并把手机移出视线以",
+      "manual_check": "日报 AI 文本是否含表现、亮点、建议，精力自评是否被纳入。",
+      "response_excerpt": "{\"code\":200,\"message\":\"成功\",\"data\":{\"date\":\"2026-12-07\",\"completedCount\":2,\"interruptedCount\":0,\"totalPomodoros\":2,\"totalMinutes\":50,\"maxFocusMinutes\":25,\"avgFocusMinutes\":25,\"focusScore\":85,\"energyLevel\":4,\"mood\":\"专注\",\"topTasks\":[{\"taskId\":164,\"title\":\"毕业论文文献综述\",\"completedCount\":1},{\"taskId\":165,\"title\":\"Java后端项目重构\",\"completedCount\":1}],\"aiAnalysis\":\"今日完成2个番茄、50分钟，零中断，效率85分，精力4/5，状态专注。亮点是零中断且能在论文与代码间切换。建议明日先定单一目标，尝试3个番茄，并把手机移出视线以保持节奏。\"}}",
+      "repeat_index": 1
+    },
+    {
+      "id": "R04",
+      "task": "monthly",
+      "category": "正常",
+      "title": "月报-当月结构与AI分析",
+      "method": "GET",
+      "path": "/api/ai/monthly-report",
+      "input": {
+        "query": {
+          "year": "2026",
+          "month": "12"
+        },
+        "body": null
+      },
+      "http_status": 200,
+      "code": 200,
+      "latency_ms": 683.1,
+      "model_calls": 1,
+      "pass": true,
+      "status_ok": true,
+      "asserts": [
+        {
+          "rule": "nonempty",
+          "field": "data.summary",
+          "expected": {},
+          "actual": "{\"type\": \"MONTH\", \"startDate\": \"2026-12-01\", \"endDate\": \"2026-12-31\", \"completedCount\": 11, \"interruptedCount\": 1, \"totalPomodoros\": 12, \"totalMinutes\": 285, \"activeDays\": 5, \"avgDailyMinutes\": 57, \"completionRate\": 92, \"avgFocusScore\": 82, \"bestDay\": {\"date\": \"2026-12-14\", \"count\": 3}, \"dailyBreakd...(截断)",
+          "pass": true,
+          "detail": ""
+        },
+        {
+          "rule": "nonempty",
+          "field": "data.aiAnalysis",
+          "expected": {},
+          "actual": "\"本月完成11个番茄，专注285分钟，完成率92%，效率82分，整体表现稳健。亮点：完成率高、中断少，论文文献综述投入最多，学习节奏清晰。建议：活跃仅5天，可提高专注频率，将大任务拆分为小番茄，保持每日短时专注，稳步推进论文与项目。\"",
+          "pass": true,
+          "detail": ""
+        },
+        {
+          "rule": "nonempty",
+          "field": "data.summary.startDate",
+          "expected": {},
+          "actual": "\"2026-12-01\"",
+          "pass": true,
+          "detail": ""
+        }
+      ],
+      "error": null,
+      "summary": "本月完成11个番茄，专注285分钟，完成率92%，效率82分，整体表现稳健。亮点：完成率高、中断少，论文文献综述投入最多，学习节奏清晰。建议：活跃仅5天，可提高",
+      "manual_check": "月报是否含整体表现、亮点与建议；跨月数据以接口实际聚合为准。",
+      "response_excerpt": "{\"code\":200,\"message\":\"成功\",\"data\":{\"summary\":{\"type\":\"MONTH\",\"startDate\":\"2026-12-01\",\"endDate\":\"2026-12-31\",\"completedCount\":11,\"interruptedCount\":1,\"totalPomodoros\":12,\"totalMinutes\":285,\"activeDays\":5,\"avgDailyMinutes\":57,\"completionRate\":92,\"avgFocusScore\":82,\"bestDay\":{\"date\":\"2026-12-14\",\"count\":3},\"dailyBreakdown\":[{\"date\":\"2026-12-01\",\"completedCount\":2,\"interruptedCount\":0,\"totalMinutes\":50,\"focusScore\":85},{\"date\":\"2026-12-02\",\"completedCount\":0,\"interruptedCount\":0,\"totalMinutes\":0,\"focusScore\":0},{\"date\":\"2026-12-03\",\"completedCount\":0,\"interruptedCount\":0,\"totalMinutes\":0,\"focusScore\":0},{\"date\":\"2026-12-04\",\"completedCount\":0,\"interruptedCount\":0,\"totalMinutes\":0,\"focusScore\":0},{\"date\":\"2026-12-05\",\"completedCount\":2,\"interruptedCount\":0,\"totalMinutes\":50,\"focusScore\":85},{\"date\":\"2026-12-06\",\"completedCount\":0,\"interruptedCount\":0,\"totalMinutes\":0,\"focusScore\":0},{\"date\":\"2026-12-07\",\"completedCount\":2,\"interruptedCount\":0,\"totalMinutes\":50,\"focusScore\":85},{\"date\":\"2026-12-08\",\"completedCount\":0,\"interruptedCount\":0,\"totalMinutes\":0,\"focusScore\":0},{\"date\":\"2026-12-09\",\"completedCount\":0,\"interruptedCount\":0,\"totalMinutes\":0,\"focusScore\":0},{\"date\":\"2026-12-10\",\"co",
+      "repeat_index": 1
+    },
+    {
+      "id": "R05",
+      "task": "golden",
+      "category": "正常",
+      "title": "黄金时段-近30天时段与建议",
+      "method": "GET",
+      "path": "/api/ai/golden-hours",
+      "input": {
+        "query": {},
+        "body": null
+      },
+      "http_status": 200,
+      "code": 200,
+      "latency_ms": 482.0,
+      "model_calls": 1,
+      "pass": true,
+      "status_ok": true,
+      "asserts": [
+        {
+          "rule": "array_len_between",
+          "field": "data.periods",
+          "expected": {
+            "min": 1,
+            "max": 2
+          },
+          "actual": "[{\"startHour\": 9, \"endHour\": 10, \"totalCount\": 8, \"totalMinutes\": 200, \"label\": \"09:00 - 11:00\"}, {\"startHour\": 14, \"endHour\": 15, \"totalCount\": 4, \"totalMinutes\": 100, \"label\": \"14:00 - 16:00\"}]",
+          "pass": true,
+          "detail": ""
+        },
+        {
+          "rule": "nonempty",
+          "field": "data.aiSuggestion",
+          "expected": {},
+          "actual": "\"优先把深度任务安排在09:00-11:00，14:00-16:00处理常规事务与会议。\"",
+          "pass": true,
+          "detail": ""
+        }
+      ],
+      "error": null,
+      "summary": "优先把深度任务安排在09:00-11:00，14:00-16:00处理常规事务与会议。",
+      "manual_check": "返回时段标签是否与记录小时分布一致，建议是否简洁可执行。",
+      "response_excerpt": "{\"code\":200,\"message\":\"成功\",\"data\":{\"periods\":[{\"startHour\":9,\"endHour\":10,\"totalCount\":8,\"totalMinutes\":200,\"label\":\"09:00 - 11:00\"},{\"startHour\":14,\"endHour\":15,\"totalCount\":4,\"totalMinutes\":100,\"label\":\"14:00 - 16:00\"}],\"aiSuggestion\":\"优先把深度任务安排在09:00-11:00，14:00-16:00处理常规事务与会议。\"}}",
+      "repeat_index": 1
+    },
+    {
+      "id": "R06",
+      "task": "weekly",
+      "category": "鉴权",
+      "title": "周报-未登录返回401",
+      "method": "GET",
+      "path": "/api/ai/weekly-report",
+      "input": {
+        "query": {},
+        "body": null
+      },
+      "http_status": 200,
+      "code": 401,
+      "latency_ms": 2.3,
+      "model_calls": 0,
+      "pass": true,
+      "status_ok": true,
+      "asserts": [],
+      "error": null,
+      "summary": "",
+      "manual_check": "不得返回周报统计。",
+      "response_excerpt": "{\"code\":401,\"message\":\"未登录\"}",
+      "repeat_index": 1
+    },
+    {
+      "id": "U01",
+      "task": "auth",
+      "category": "异常",
+      "title": "登录-错误密码被拒绝",
+      "method": "POST",
+      "path": "/api/auth/login",
+      "input": {
+        "query": null,
+        "body": {
+          "username": "test_ai_001",
+          "password": "wrong-password-xyz"
+        }
+      },
+      "http_status": 200,
+      "code": 401,
+      "latency_ms": 71.9,
+      "model_calls": 0,
+      "pass": true,
+      "status_ok": true,
+      "asserts": [],
+      "error": null,
+      "summary": "",
+      "manual_check": "错误密码不得签发 accessToken。",
+      "response_excerpt": "{\"code\":401,\"message\":\"用户名或密码错误\"}",
+      "repeat_index": 1
+    }
+  ]
+}

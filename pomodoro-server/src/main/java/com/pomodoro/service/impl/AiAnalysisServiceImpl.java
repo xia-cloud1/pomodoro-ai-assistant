@@ -31,6 +31,7 @@ import com.pomodoro.vo.goal.GoalVO;
 import com.pomodoro.vo.stat.HourDistributionVO;
 import com.pomodoro.vo.stat.ReportVO;
 import lombok.RequiredArgsConstructor;
+import lombok.extern.slf4j.Slf4j;
 import org.slf4j.MDC;
 import org.springframework.scheduling.concurrent.ThreadPoolTaskExecutor;
 import org.springframework.stereotype.Service;
@@ -46,12 +47,13 @@ import java.util.stream.Collectors;
  * AI 分析服务实现：本地聚合本周数据 + 调用 DeepSeek 生成分析
  */
 @Service
+@Slf4j
 @RequiredArgsConstructor
 public class AiAnalysisServiceImpl implements AiAnalysisService {
 
     private static final String STATUS_COMPLETED = "COMPLETED";
     private static final String SYSTEM_PROMPT = "你是专业的番茄钟效率分析助手，请基于用户数据给出客观、简洁、鼓励性的中文分析。";
-    private static final String ASK_SYSTEM_PROMPT = "你是番茄钟效率分析助手，请仅基于提供的用户数据回答效率相关问题，数据不足时如实说明，不要编造。";
+    private static final String ASK_SYSTEM_PROMPT = "你是番茄钟效率分析助手。必须遵守：1）只依据【用户数据】回答，数据不足或没有相关记录时明确说明“当前没有足够记录”，绝不编造数字；2）用简洁中文纯文本输出，不使用 Markdown 标题、加粗、列表符号（#、*、- 等）；3）先给一句话结论，再给不超过 3 条可执行建议；4）总字数控制在 350 字以内；5）与专注效率无关的问题，礼貌说明只回答番茄钟与效率相关问题。";
     private static final String SPLIT_SYSTEM_PROMPT = "你是任务管理助手，擅长把大任务拆分为可执行的小步骤。";
     private static final String GOLDEN_SYSTEM_PROMPT = "你是时间管理助手，请基于用户的高效时段给出简洁建议。";
     /** RAG 检索窗口：近 90 天历史 */
@@ -215,21 +217,44 @@ public class AiAnalysisServiceImpl implements AiAnalysisService {
         StringBuilder context = new StringBuilder("【近 7 天概览】\n").append(buildContext(userId));
         if (!memory.context().isEmpty()) {
             context.append("【相关历史记录】\n").append(memory.context()).append('\n');
+        } else {
+            // 实验9 第一轮迭代：检索为空时显式告知模型只能依据近 7 天概览，禁止推测历史细节
+            context.append("【相关历史记录】\n（本次未检索到近 90 天相关历史记录，请仅依据近 7 天概览回答，不要推测历史细节。）\n");
         }
 
+        String userPrompt = context
+                + "【用户问题】\n" + question + "\n"
+                + "【输出要求】纯文本、350 字以内、先结论后建议；数据不足直接说明，不要编造。";
         AskVO vo = new AskVO();
         vo.setQuestion(question);
         vo.setSources(memory.documents().stream().map(MemoryDocument::citation).toList());
-        vo.setAnswer(deepSeekClient.chat("ask", ASK_SYSTEM_PROMPT,
-                context + "【用户问题】\n" + question));
+        vo.setAnswer(deepSeekClient.chat("ask", ASK_SYSTEM_PROMPT, userPrompt));
         return vo;
     }
 
     @Override
     public SplitTaskVO splitTask(Long userId, String title, String description) {
         SplitTaskVO vo = new SplitTaskVO();
-        String answer = deepSeekClient.chat("split", SPLIT_SYSTEM_PROMPT, buildSplitPrompt(title, description));
-        vo.setSubtasks(parseSubtasks(answer));
+        String prompt = buildSplitPrompt(title, description);
+        List<String> subtasks = parseSubtasks(deepSeekClient.chat("split", SPLIT_SYSTEM_PROMPT, prompt));
+
+        // 实验9 第二轮迭代：模型偶发返回空/不足 3 条时，强化提示重试一次
+        if (subtasks.size() < 3) {
+            log.warn("splitTask 首次解析仅 {} 条，触发强化重试 title={}", subtasks.size(), title);
+            String retryPrompt = prompt + "\n注意：必须严格输出 3~6 行，每行一个具体子任务，不要输出解释、编号或 Markdown 符号。";
+            List<String> retrySubs = parseSubtasks(
+                    deepSeekClient.chat("split_retry", SPLIT_SYSTEM_PROMPT, retryPrompt));
+            if (retrySubs.size() >= subtasks.size()) {
+                subtasks = retrySubs;
+            }
+        }
+
+        // 重试后仍不足 3 条：规则兜底，保证接口返回可用的 3 条步骤
+        if (subtasks.size() < 3) {
+            log.warn("splitTask 重试后仍仅 {} 条，使用规则兜底 title={}", subtasks.size(), title);
+            subtasks = fallbackSubtasks(title);
+        }
+        vo.setSubtasks(subtasks);
         return vo;
     }
 
@@ -303,13 +328,24 @@ public class AiAnalysisServiceImpl implements AiAnalysisService {
                     .replaceFirst("^[-*•·]\\s*", "")
                     .replaceFirst("^\\d+[.、)）]\\s*", "");
             if (!s.isBlank()) {
-                result.add(s);
+                // 实验9 第二轮迭代：单条过长时截断，避免异常长输出撑爆前端展示
+                result.add(s.length() > 40 ? s.substring(0, 40) : s);
             }
             if (result.size() >= 6) {
                 break;
             }
         }
         return result;
+    }
+
+    /** 模型拆分失败时的规则兜底：基于任务标题生成 3 条通用可执行步骤，保证返回 3~6 条 */
+    private List<String> fallbackSubtasks(String title) {
+        String t = (title == null || title.isBlank()) ? "当前任务" : title.trim();
+        List<String> fallback = new ArrayList<>();
+        fallback.add("明确「" + t + "」的目标与验收标准");
+        fallback.add("拆解为 3 个可执行小步骤并安排时间块");
+        fallback.add("逐个完成并在番茄钟记录专注时长");
+        return fallback;
     }
 
     /** 从时段分布中提取峰值连续时段（按番茄数降序取前 2 段） */

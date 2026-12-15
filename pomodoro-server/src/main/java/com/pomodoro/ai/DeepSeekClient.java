@@ -95,6 +95,16 @@ public class DeepSeekClient {
             ResponseEntity<String> resp = restTemplate.exchange(url, HttpMethod.POST, entity, String.class);
             JsonNode root = objectMapper.readTree(resp.getBody());
             String content = root.path("choices").path(0).path("message").path("content").asText(null);
+            // 实验9 第一轮迭代：解析并记录 token 用量，支撑评测的 Token/费用统计（不改变返回结构）
+            JsonNode usage = root.path("usage");
+            if (!usage.isMissingNode()) {
+                log.info("DeepSeek usage feature={} prompt={} completion={} total={} cacheHit={}",
+                        feature,
+                        usage.path("prompt_tokens").asInt(0),
+                        usage.path("completion_tokens").asInt(0),
+                        usage.path("total_tokens").asInt(0),
+                        usage.path("prompt_cache_hit_tokens").asInt(0));
+            }
             metrics.aiCall(feature, "chat", "success", System.nanoTime() - start);
             return content;
         } catch (Exception e) {

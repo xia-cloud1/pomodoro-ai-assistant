@@ -1,0 +1,834 @@
+{
+  "version": "v1",
+  "repeat": 3,
+  "results": [
+    {
+      "id": "A01",
+      "task": "ask",
+      "category": "正常",
+      "title": "问答-本周专注概览与建议",
+      "method": "POST",
+      "path": "/api/ai/ask",
+      "input": {
+        "query": null,
+        "body": {
+          "question": "我这周专注时间多不多？给我一些改进建议"
+        }
+      },
+      "http_status": 200,
+      "code": 200,
+      "latency_ms": 1169.7,
+      "model_calls": 1,
+      "pass": true,
+      "status_ok": true,
+      "asserts": [
+        {
+          "rule": "nonempty",
+          "field": "data.answer",
+          "expected": {},
+          "actual": "\"你这周专注时间偏少：近 7 天完成 5 个番茄、专注 135 分钟，仅达成周目标 8 个的六成多，且记录集中在 12 月 14 日至 15 日两天，其余日期没有记录，难以判断整周分布。\\n\\n建议一，把 8 个目标拆到每天约 1 至 2 个，优先安排文献综述，避免任务集中在周末补做。\\n建议二，12 月 14 日出现 1 次中断、效率分降到 70，可把单个番茄前的任务写得更具体，减少中途切换。\\n建议三，你多次记录下午略困，可把需要高专注的文献综述放在上午，下午用英语听力等较轻任务维持节奏。\"",
+          "pass": true,
+          "detail": ""
+        },
+        {
+          "rule": "len_between",
+          "field": "data.answer",
+          "expected": {
+            "min": 20,
+            "max": 900
+          },
+          "actual": "\"你这周专注时间偏少：近 7 天完成 5 个番茄、专注 135 分钟，仅达成周目标 8 个的六成多，且记录集中在 12 月 14 日至 15 日两天，其余日期没有记录，难以判断整周分布。\\n\\n建议一，把 8 个目标拆到每天约 1 至 2 个，优先安排文献综述，避免任务集中在周末补做。\\n建议二，12 月 14 日出现 1 次中断、效率分降到 70，可把单个番茄前的任务写得更具体，减少中途切换。\\n建议三，你多次记录下午略困，可把需要高专注的文献综述放在上午，下午用英语听力等较轻任务维持节奏。\"",
+          "pass": true,
+          "detail": ""
+        },
+        {
+          "rule": "contains_any",
+          "field": "data.answer",
+          "expected": {
+            "values": [
+              "番茄",
+              "分钟",
+              "专注"
+            ]
+          },
+          "actual": "\"你这周专注时间偏少：近 7 天完成 5 个番茄、专注 135 分钟，仅达成周目标 8 个的六成多，且记录集中在 12 月 14 日至 15 日两天，其余日期没有记录，难以判断整周分布。\\n\\n建议一，把 8 个目标拆到每天约 1 至 2 个，优先安排文献综述，避免任务集中在周末补做。\\n建议二，12 月 14 日出现 1 次中断、效率分降到 70，可把单个番茄前的任务写得更具体，减少中途切换。\\n建议三，你多次记录下午略困，可把需要高专注的文献综述放在上午，下午用英语听力等较轻任务维持节奏。\"",
+          "pass": true,
+          "detail": ""
+        },
+        {
+          "rule": "type",
+          "field": "data.sources",
+          "expected": {
+            "value": "array"
+          },
+          "actual": "[\"精力 2026-12-15\", \"日报 2026-12-15\", \"日报 2026-12-14\", \"日报 2026-12-07\", \"日报 2026-12-05\", \"日报 2026-12-01\", \"日报 2026-11-25\", \"日报 2026-11-17\"]",
+          "pass": true,
+          "detail": ""
+        }
+      ],
+      "error": null,
+      "summary": "你这周专注时间偏少：近 7 天完成 5 个番茄、专注 135 分钟，仅达成周目标 8 个的六成多，且记录集中在 12 月 14 日至 15 日两天，其余日期没有",
+      "manual_check": "回答是否引用本周真实专注情况、建议是否可执行；不得虚构与夹具不符的具体数字。",
+      "response_excerpt": "{\"code\":200,\"message\":\"成功\",\"data\":{\"question\":\"我这周专注时间多不多？给我一些改进建议\",\"answer\":\"你这周专注时间偏少：近 7 天完成 5 个番茄、专注 135 分钟，仅达成周目标 8 个的六成多，且记录集中在 12 月 14 日至 15 日两天，其余日期没有记录，难以判断整周分布。\\n\\n建议一，把 8 个目标拆到每天约 1 至 2 个，优先安排文献综述，避免任务集中在周末补做。\\n建议二，12 月 14 日出现 1 次中断、效率分降到 70，可把单个番茄前的任务写得更具体，减少中途切换。\\n建议三，你多次记录下午略困，可把需要高专注的文献综述放在上午，下午用英语听力等较轻任务维持节奏。\",\"sources\":[\"精力 2026-12-15\",\"日报 2026-12-15\",\"日报 2026-12-14\",\"日报 2026-12-07\",\"日报 2026-12-05\",\"日报 2026-12-01\",\"日报 2026-11-25\",\"日报 2026-11-17\"]}}",
+      "repeat_index": 1
+    },
+    {
+      "id": "A02",
+      "task": "ask",
+      "category": "正常",
+      "title": "问答-RAG检索毕业论文任务进展",
+      "method": "POST",
+      "path": "/api/ai/ask",
+      "input": {
+        "query": null,
+        "body": {
+          "question": "毕业论文文献综述这个任务最近进展怎么样？"
+        }
+      },
+      "http_status": 200,
+      "code": 200,
+      "latency_ms": 1265.1,
+      "model_calls": 1,
+      "pass": true,
+      "status_ok": true,
+      "asserts": [
+        {
+          "rule": "nonempty",
+          "field": "data.answer",
+          "expected": {},
+          "actual": "\"结论：毕业论文文献综述是近 7 天投入最多的任务，共完成 3 次番茄钟记录，其中 12 月 15 日单日完成 7 个番茄、中断 0 个、累计专注 175 分钟，进展顺畅且专注质量高。\\n\\n建议一，把文献综述安排在上午精力较好的时段，延续 12 月 7 日自评 4/5、状态好的节奏。建议二，该任务目前中断为 0，可继续保持单次连续专注，避免被其他任务频繁打断。建议三，本周目标 8 个番茄仅完成 5 个，可优先用文献综述补齐剩余 3 个，同时留意与 Java 重构（曾中断 2 个）的时间分配。\\n\\n说明：数据中该任务的记录集中在 12 月 15 日，其他日期的具体进展当前没有足够记录，无法判...(截断)",
+          "pass": true,
+          "detail": ""
+        },
+        {
+          "rule": "array_len_between",
+          "field": "data.sources",
+          "expected": {
+            "min": 1,
+            "max": 8
+          },
+          "actual": "[\"任务 2026-12-15\", \"精力 2026-12-07\", \"任务 2026-12-14\", \"任务 2026-12-15\", \"日报 2026-12-15\", \"日报 2026-12-14\", \"日报 2026-12-07\", \"日报 2026-12-05\"]",
+          "pass": true,
+          "detail": ""
+        },
+        {
+          "rule": "contains_any",
+          "field": "data.answer",
+          "expected": {
+            "values": [
+              "文献综述",
+              "论文",
+              "任务"
+            ]
+          },
+          "actual": "\"结论：毕业论文文献综述是近 7 天投入最多的任务，共完成 3 次番茄钟记录，其中 12 月 15 日单日完成 7 个番茄、中断 0 个、累计专注 175 分钟，进展顺畅且专注质量高。\\n\\n建议一，把文献综述安排在上午精力较好的时段，延续 12 月 7 日自评 4/5、状态好的节奏。建议二，该任务目前中断为 0，可继续保持单次连续专注，避免被其他任务频繁打断。建议三，本周目标 8 个番茄仅完成 5 个，可优先用文献综述补齐剩余 3 个，同时留意与 Java 重构（曾中断 2 个）的时间分配。\\n\\n说明：数据中该任务的记录集中在 12 月 15 日，其他日期的具体进展当前没有足够记录，无法判...(截断)",
+          "pass": true,
+          "detail": ""
+        }
+      ],
+      "error": null,
+      "summary": "结论：毕业论文文献综述是近 7 天投入最多的任务，共完成 3 次番茄钟记录，其中 12 月 15 日单日完成 7 个番茄、中断 0 个、累计专注 175 分钟，",
+      "manual_check": "sources 引用片段是否对应“毕业论文文献综述”任务；回答是否基于检索到的完成次数与时长。",
+      "response_excerpt": "{\"code\":200,\"message\":\"成功\",\"data\":{\"question\":\"毕业论文文献综述这个任务最近进展怎么样？\",\"answer\":\"结论：毕业论文文献综述是近 7 天投入最多的任务，共完成 3 次番茄钟记录，其中 12 月 15 日单日完成 7 个番茄、中断 0 个、累计专注 175 分钟，进展顺畅且专注质量高。\\n\\n建议一，把文献综述安排在上午精力较好的时段，延续 12 月 7 日自评 4/5、状态好的节奏。建议二，该任务目前中断为 0，可继续保持单次连续专注，避免被其他任务频繁打断。建议三，本周目标 8 个番茄仅完成 5 个，可优先用文献综述补齐剩余 3 个，同时留意与 Java 重构（曾中断 2 个）的时间分配。\\n\\n说明：数据中该任务的记录集中在 12 月 15 日，其他日期的具体进展当前没有足够记录，无法判断整体推进速度。\",\"sources\":[\"任务 2026-12-15\",\"精力 2026-12-07\",\"任务 2026-12-14\",\"任务 2026-12-15\",\"日报 2026-12-15\",\"日报 2026-12-14\",\"日报 2026-12-07\",\"日报 2026-12-05\"]}}",
+      "repeat_index": 1
+    },
+    {
+      "id": "S01",
+      "task": "split",
+      "category": "正常",
+      "title": "拆分-毕业论文为3-6条可执行子任务",
+      "method": "POST",
+      "path": "/api/ai/split-task",
+      "input": {
+        "query": null,
+        "body": {
+          "title": "写毕业论文",
+          "description": "完成文献综述、开题报告和初稿"
+        }
+      },
+      "http_status": 200,
+      "code": 200,
+      "latency_ms": 458.7,
+      "model_calls": 1,
+      "pass": true,
+      "status_ok": true,
+      "asserts": [
+        {
+          "rule": "split_subtasks",
+          "field": "data.subtasks",
+          "expected": {
+            "min": 3,
+            "max": 6
+          },
+          "actual": "[\"确定论文选题\", \"检索相关文献\", \"撰写文献综述\", \"完成开题报告\", \"搭建论文框架\", \"撰写论文初稿\"]",
+          "pass": true,
+          "detail": ""
+        }
+      ],
+      "error": null,
+      "summary": "6条: 确定论文选题 / 检索相关文献 / 撰写文献综述",
+      "manual_check": "子任务是否具体、可执行、无编号与解释性长句。",
+      "response_excerpt": "{\"code\":200,\"message\":\"成功\",\"data\":{\"subtasks\":[\"确定论文选题\",\"检索相关文献\",\"撰写文献综述\",\"完成开题报告\",\"搭建论文框架\",\"撰写论文初稿\"]}}",
+      "repeat_index": 1
+    },
+    {
+      "id": "R01",
+      "task": "weekly",
+      "category": "正常",
+      "title": "周报-指定本周一统计与AI分析",
+      "method": "GET",
+      "path": "/api/ai/weekly-report",
+      "input": {
+        "query": {
+          "weekStart": "2026-12-14"
+        },
+        "body": null
+      },
+      "http_status": 200,
+      "code": 200,
+      "latency_ms": 704.3,
+      "model_calls": 1,
+      "pass": true,
+      "status_ok": true,
+      "asserts": [
+        {
+          "rule": "equals",
+          "field": "data.completedCount",
+          "expected": {
+            "value": 5
+          },
+          "actual": "5",
+          "pass": true,
+          "detail": ""
+        },
+        {
+          "rule": "equals",
+          "field": "data.interruptedCount",
+          "expected": {
+            "value": 1
+          },
+          "actual": "1",
+          "pass": true,
+          "detail": ""
+        },
+        {
+          "rule": "equals",
+          "field": "data.totalMinutes",
+          "expected": {
+            "value": 135
+          },
+          "actual": "135",
+          "pass": true,
+          "detail": ""
+        },
+        {
+          "rule": "equals",
+          "field": "data.goalTarget",
+          "expected": {
+            "value": 8
+          },
+          "actual": "8",
+          "pass": true,
+          "detail": ""
+        },
+        {
+          "rule": "equals",
+          "field": "data.goalProgress",
+          "expected": {
+            "value": 63
+          },
+          "actual": "63",
+          "pass": true,
+          "detail": ""
+        },
+        {
+          "rule": "array_len_between",
+          "field": "data.dailyBreakdown",
+          "expected": {
+            "min": 7,
+            "max": 7
+          },
+          "actual": "[{\"id\": 171, \"statDate\": \"2026-12-14\", \"totalPomodoros\": 4, \"totalMinutes\": 85, \"completedCount\": 3, \"interruptedCount\": 1, \"maxFocusMinutes\": 25, \"avgFocusMinutes\": 21, \"focusScore\": 70, \"createdAt\": \"2026-12-15T18:25:04\", \"updatedAt\": \"2026-12-15T18:25:04\"}, {\"id\": 172, \"statDate\": \"2026-12-15\", \"...(截断)",
+          "pass": true,
+          "detail": ""
+        },
+        {
+          "rule": "nonempty",
+          "field": "data.aiAnalysis",
+          "expected": {},
+          "actual": "\"本周完成5个番茄、135分钟，达成周目标63%。亮点：专注质量高，平均23分钟接近满额，仅中断1次；论文文献综述投入最多（3次），主线清晰。建议：目标缺口3个，可将每日番茄拆小、固定时段补足；Java重构与听力各仅1次，宜均衡分配。继续加油！\"",
+          "pass": true,
+          "detail": ""
+        },
+        {
+          "rule": "len_between",
+          "field": "data.aiAnalysis",
+          "expected": {
+            "min": 20,
+            "max": 600
+          },
+          "actual": "\"本周完成5个番茄、135分钟，达成周目标63%。亮点：专注质量高，平均23分钟接近满额，仅中断1次；论文文献综述投入最多（3次），主线清晰。建议：目标缺口3个，可将每日番茄拆小、固定时段补足；Java重构与听力各仅1次，宜均衡分配。继续加油！\"",
+          "pass": true,
+          "detail": ""
+        }
+      ],
+      "error": null,
+      "summary": "本周完成5个番茄、135分钟，达成周目标63%。亮点：专注质量高，平均23分钟接近满额，仅中断1次；论文文献综述投入最多（3次），主线清晰。建议：目标缺口3个，",
+      "manual_check": "AI 周报是否覆盖整体表现、亮点与建议，且与结构化统计一致。",
+      "response_excerpt": "{\"code\":200,\"message\":\"成功\",\"data\":{\"weekStart\":\"2026-12-14\",\"weekEnd\":\"2026-12-20\",\"totalPomodoros\":6,\"completedCount\":5,\"interruptedCount\":1,\"totalMinutes\":135,\"maxFocusMinutes\":25,\"avgFocusMinutes\":23,\"goalTarget\":8,\"goalAchieved\":5,\"goalProgress\":63,\"dailyBreakdown\":[{\"id\":171,\"statDate\":\"2026-12-14\",\"totalPomodoros\":4,\"totalMinutes\":85,\"completedCount\":3,\"interruptedCount\":1,\"maxFocusMinutes\":25,\"avgFocusMinutes\":21,\"focusScore\":70,\"createdAt\":\"2026-12-15T18:25:04\",\"updatedAt\":\"2026-12-15T18:25:04\"},{\"id\":172,\"statDate\":\"2026-12-15\",\"totalPomodoros\":2,\"totalMinutes\":50,\"completedCount\":2,\"interruptedCount\":0,\"maxFocusMinutes\":25,\"avgFocusMinutes\":25,\"focusScore\":85,\"createdAt\":\"2026-12-15T18:25:04\",\"updatedAt\":\"2026-12-15T18:25:04\"},{\"statDate\":\"2026-12-16\",\"totalPomodoros\":0,\"totalMinutes\":0,\"completedCount\":0,\"interruptedCount\":0,\"maxFocusMinutes\":0,\"avgFocusMinutes\":0,\"focusScore\":0},{\"statDate\":\"2026-12-17\",\"totalPomodoros\":0,\"totalMinutes\":0,\"completedCount\":0,\"interruptedCount\":0,\"maxFocusMinutes\":0,\"avgFocusMinutes\":0,\"focusScore\":0},{\"statDate\":\"2026-12-18\",\"totalPomodoros\":0,\"totalMinutes\":0,\"completedCount\":0,\"interruptedCount\":0,\"maxFocusMinutes\":0,\"avgFocusMinutes\":",
+      "repeat_index": 1
+    },
+    {
+      "id": "A01",
+      "task": "ask",
+      "category": "正常",
+      "title": "问答-本周专注概览与建议",
+      "method": "POST",
+      "path": "/api/ai/ask",
+      "input": {
+        "query": null,
+        "body": {
+          "question": "我这周专注时间多不多？给我一些改进建议"
+        }
+      },
+      "http_status": 200,
+      "code": 200,
+      "latency_ms": 1075.5,
+      "model_calls": 1,
+      "pass": true,
+      "status_ok": true,
+      "asserts": [
+        {
+          "rule": "nonempty",
+          "field": "data.answer",
+          "expected": {},
+          "actual": "\"结论：本周 5 个番茄、专注 135 分钟，属于中等偏少，离目标 8 个还差 3 个；数据仅覆盖 7 天，无法判断长期趋势。\\n\\n建议一：把缺口拆到剩余几天，每天补 1 个番茄，优先安排在精力较好的上午，避免下午困倦时硬撑。\\n\\n建议二：12-14 出现 1 次中断、效率分降到 70，说明单次专注时长或任务难度可能偏高，可把 Java 重构这类硬任务切成 25 分钟内能收尾的小块。\\n\\n建议三：毕业论文文献综述已占 3 次，可固定为每日首个番茄，英语听力放在低精力时段做短时训练，减少切换成本。\"",
+          "pass": true,
+          "detail": ""
+        },
+        {
+          "rule": "len_between",
+          "field": "data.answer",
+          "expected": {
+            "min": 20,
+            "max": 900
+          },
+          "actual": "\"结论：本周 5 个番茄、专注 135 分钟，属于中等偏少，离目标 8 个还差 3 个；数据仅覆盖 7 天，无法判断长期趋势。\\n\\n建议一：把缺口拆到剩余几天，每天补 1 个番茄，优先安排在精力较好的上午，避免下午困倦时硬撑。\\n\\n建议二：12-14 出现 1 次中断、效率分降到 70，说明单次专注时长或任务难度可能偏高，可把 Java 重构这类硬任务切成 25 分钟内能收尾的小块。\\n\\n建议三：毕业论文文献综述已占 3 次，可固定为每日首个番茄，英语听力放在低精力时段做短时训练，减少切换成本。\"",
+          "pass": true,
+          "detail": ""
+        },
+        {
+          "rule": "contains_any",
+          "field": "data.answer",
+          "expected": {
+            "values": [
+              "番茄",
+              "分钟",
+              "专注"
+            ]
+          },
+          "actual": "\"结论：本周 5 个番茄、专注 135 分钟，属于中等偏少，离目标 8 个还差 3 个；数据仅覆盖 7 天，无法判断长期趋势。\\n\\n建议一：把缺口拆到剩余几天，每天补 1 个番茄，优先安排在精力较好的上午，避免下午困倦时硬撑。\\n\\n建议二：12-14 出现 1 次中断、效率分降到 70，说明单次专注时长或任务难度可能偏高，可把 Java 重构这类硬任务切成 25 分钟内能收尾的小块。\\n\\n建议三：毕业论文文献综述已占 3 次，可固定为每日首个番茄，英语听力放在低精力时段做短时训练，减少切换成本。\"",
+          "pass": true,
+          "detail": ""
+        },
+        {
+          "rule": "type",
+          "field": "data.sources",
+          "expected": {
+            "value": "array"
+          },
+          "actual": "[\"精力 2026-12-15\", \"日报 2026-12-15\", \"日报 2026-12-14\", \"日报 2026-12-07\", \"日报 2026-12-05\", \"日报 2026-12-01\", \"日报 2026-11-25\", \"日报 2026-11-17\"]",
+          "pass": true,
+          "detail": ""
+        }
+      ],
+      "error": null,
+      "summary": "结论：本周 5 个番茄、专注 135 分钟，属于中等偏少，离目标 8 个还差 3 个；数据仅覆盖 7 天，无法判断长期趋势。\n\n建议一：把缺口拆到剩余几天，每天",
+      "manual_check": "回答是否引用本周真实专注情况、建议是否可执行；不得虚构与夹具不符的具体数字。",
+      "response_excerpt": "{\"code\":200,\"message\":\"成功\",\"data\":{\"question\":\"我这周专注时间多不多？给我一些改进建议\",\"answer\":\"结论：本周 5 个番茄、专注 135 分钟，属于中等偏少，离目标 8 个还差 3 个；数据仅覆盖 7 天，无法判断长期趋势。\\n\\n建议一：把缺口拆到剩余几天，每天补 1 个番茄，优先安排在精力较好的上午，避免下午困倦时硬撑。\\n\\n建议二：12-14 出现 1 次中断、效率分降到 70，说明单次专注时长或任务难度可能偏高，可把 Java 重构这类硬任务切成 25 分钟内能收尾的小块。\\n\\n建议三：毕业论文文献综述已占 3 次，可固定为每日首个番茄，英语听力放在低精力时段做短时训练，减少切换成本。\",\"sources\":[\"精力 2026-12-15\",\"日报 2026-12-15\",\"日报 2026-12-14\",\"日报 2026-12-07\",\"日报 2026-12-05\",\"日报 2026-12-01\",\"日报 2026-11-25\",\"日报 2026-11-17\"]}}",
+      "repeat_index": 2
+    },
+    {
+      "id": "A02",
+      "task": "ask",
+      "category": "正常",
+      "title": "问答-RAG检索毕业论文任务进展",
+      "method": "POST",
+      "path": "/api/ai/ask",
+      "input": {
+        "query": null,
+        "body": {
+          "question": "毕业论文文献综述这个任务最近进展怎么样？"
+        }
+      },
+      "http_status": 200,
+      "code": 200,
+      "latency_ms": 1887.7,
+      "model_calls": 1,
+      "pass": true,
+      "status_ok": true,
+      "asserts": [
+        {
+          "rule": "nonempty",
+          "field": "data.answer",
+          "expected": {},
+          "actual": "\"近 7 天记录中，毕业论文文献综述完成 3 次番茄，累计 175 分钟、中断 0 个，是本周投入最多的任务，进展稳定且专注质量好；但数据只覆盖近 7 天，更早进展当前没有足够记录。\\n\\n建议一：把文献综述拆成“读一篇—记一条”的小单元，每次番茄只推进一个子主题，保持零中断的优势。建议二：本周目标 8 个番茄仅完成 5 个，可优先把剩余 3 个安排在精力较好的上午，参考 12-07 上午状态好的经验。建议三：Java 后端项目重构中断 2 个，可将其与文献综述错开时段，避免高干扰任务挤占综述的专注时间。\"",
+          "pass": true,
+          "detail": ""
+        },
+        {
+          "rule": "array_len_between",
+          "field": "data.sources",
+          "expected": {
+            "min": 1,
+            "max": 8
+          },
+          "actual": "[\"任务 2026-12-15\", \"精力 2026-12-07\", \"任务 2026-12-14\", \"任务 2026-12-15\", \"日报 2026-12-15\", \"日报 2026-12-14\", \"日报 2026-12-07\", \"日报 2026-12-05\"]",
+          "pass": true,
+          "detail": ""
+        },
+        {
+          "rule": "contains_any",
+          "field": "data.answer",
+          "expected": {
+            "values": [
+              "文献综述",
+              "论文",
+              "任务"
+            ]
+          },
+          "actual": "\"近 7 天记录中，毕业论文文献综述完成 3 次番茄，累计 175 分钟、中断 0 个，是本周投入最多的任务，进展稳定且专注质量好；但数据只覆盖近 7 天，更早进展当前没有足够记录。\\n\\n建议一：把文献综述拆成“读一篇—记一条”的小单元，每次番茄只推进一个子主题，保持零中断的优势。建议二：本周目标 8 个番茄仅完成 5 个，可优先把剩余 3 个安排在精力较好的上午，参考 12-07 上午状态好的经验。建议三：Java 后端项目重构中断 2 个，可将其与文献综述错开时段，避免高干扰任务挤占综述的专注时间。\"",
+          "pass": true,
+          "detail": ""
+        }
+      ],
+      "error": null,
+      "summary": "近 7 天记录中，毕业论文文献综述完成 3 次番茄，累计 175 分钟、中断 0 个，是本周投入最多的任务，进展稳定且专注质量好；但数据只覆盖近 7 天，更早进",
+      "manual_check": "sources 引用片段是否对应“毕业论文文献综述”任务；回答是否基于检索到的完成次数与时长。",
+      "response_excerpt": "{\"code\":200,\"message\":\"成功\",\"data\":{\"question\":\"毕业论文文献综述这个任务最近进展怎么样？\",\"answer\":\"近 7 天记录中，毕业论文文献综述完成 3 次番茄，累计 175 分钟、中断 0 个，是本周投入最多的任务，进展稳定且专注质量好；但数据只覆盖近 7 天，更早进展当前没有足够记录。\\n\\n建议一：把文献综述拆成“读一篇—记一条”的小单元，每次番茄只推进一个子主题，保持零中断的优势。建议二：本周目标 8 个番茄仅完成 5 个，可优先把剩余 3 个安排在精力较好的上午，参考 12-07 上午状态好的经验。建议三：Java 后端项目重构中断 2 个，可将其与文献综述错开时段，避免高干扰任务挤占综述的专注时间。\",\"sources\":[\"任务 2026-12-15\",\"精力 2026-12-07\",\"任务 2026-12-14\",\"任务 2026-12-15\",\"日报 2026-12-15\",\"日报 2026-12-14\",\"日报 2026-12-07\",\"日报 2026-12-05\"]}}",
+      "repeat_index": 2
+    },
+    {
+      "id": "S01",
+      "task": "split",
+      "category": "正常",
+      "title": "拆分-毕业论文为3-6条可执行子任务",
+      "method": "POST",
+      "path": "/api/ai/split-task",
+      "input": {
+        "query": null,
+        "body": {
+          "title": "写毕业论文",
+          "description": "完成文献综述、开题报告和初稿"
+        }
+      },
+      "http_status": 200,
+      "code": 200,
+      "latency_ms": 550.5,
+      "model_calls": 1,
+      "pass": true,
+      "status_ok": true,
+      "asserts": [
+        {
+          "rule": "split_subtasks",
+          "field": "data.subtasks",
+          "expected": {
+            "min": 3,
+            "max": 6
+          },
+          "actual": "[\"确定论文选题\", \"检索相关文献\", \"撰写文献综述\", \"完成开题报告\", \"拟定论文提纲\", \"撰写论文初稿\"]",
+          "pass": true,
+          "detail": ""
+        }
+      ],
+      "error": null,
+      "summary": "6条: 确定论文选题 / 检索相关文献 / 撰写文献综述",
+      "manual_check": "子任务是否具体、可执行、无编号与解释性长句。",
+      "response_excerpt": "{\"code\":200,\"message\":\"成功\",\"data\":{\"subtasks\":[\"确定论文选题\",\"检索相关文献\",\"撰写文献综述\",\"完成开题报告\",\"拟定论文提纲\",\"撰写论文初稿\"]}}",
+      "repeat_index": 2
+    },
+    {
+      "id": "R01",
+      "task": "weekly",
+      "category": "正常",
+      "title": "周报-指定本周一统计与AI分析",
+      "method": "GET",
+      "path": "/api/ai/weekly-report",
+      "input": {
+        "query": {
+          "weekStart": "2026-12-14"
+        },
+        "body": null
+      },
+      "http_status": 200,
+      "code": 200,
+      "latency_ms": 716.0,
+      "model_calls": 1,
+      "pass": true,
+      "status_ok": true,
+      "asserts": [
+        {
+          "rule": "equals",
+          "field": "data.completedCount",
+          "expected": {
+            "value": 5
+          },
+          "actual": "5",
+          "pass": true,
+          "detail": ""
+        },
+        {
+          "rule": "equals",
+          "field": "data.interruptedCount",
+          "expected": {
+            "value": 1
+          },
+          "actual": "1",
+          "pass": true,
+          "detail": ""
+        },
+        {
+          "rule": "equals",
+          "field": "data.totalMinutes",
+          "expected": {
+            "value": 135
+          },
+          "actual": "135",
+          "pass": true,
+          "detail": ""
+        },
+        {
+          "rule": "equals",
+          "field": "data.goalTarget",
+          "expected": {
+            "value": 8
+          },
+          "actual": "8",
+          "pass": true,
+          "detail": ""
+        },
+        {
+          "rule": "equals",
+          "field": "data.goalProgress",
+          "expected": {
+            "value": 63
+          },
+          "actual": "63",
+          "pass": true,
+          "detail": ""
+        },
+        {
+          "rule": "array_len_between",
+          "field": "data.dailyBreakdown",
+          "expected": {
+            "min": 7,
+            "max": 7
+          },
+          "actual": "[{\"id\": 171, \"statDate\": \"2026-12-14\", \"totalPomodoros\": 4, \"totalMinutes\": 85, \"completedCount\": 3, \"interruptedCount\": 1, \"maxFocusMinutes\": 25, \"avgFocusMinutes\": 21, \"focusScore\": 70, \"createdAt\": \"2026-12-15T18:25:04\", \"updatedAt\": \"2026-12-15T18:25:04\"}, {\"id\": 172, \"statDate\": \"2026-12-15\", \"...(截断)",
+          "pass": true,
+          "detail": ""
+        },
+        {
+          "rule": "nonempty",
+          "field": "data.aiAnalysis",
+          "expected": {},
+          "actual": "\"本周完成5个番茄、135分钟，达成率63%，中断仅1次，整体稳定。亮点是论文文献综述推进3次，专注质量高。建议：周目标8个略高，可下调至6个提升完成感；单次时长可尝试延长至30分钟，并固定每日1个番茄时段，减少中断。\"",
+          "pass": true,
+          "detail": ""
+        },
+        {
+          "rule": "len_between",
+          "field": "data.aiAnalysis",
+          "expected": {
+            "min": 20,
+            "max": 600
+          },
+          "actual": "\"本周完成5个番茄、135分钟，达成率63%，中断仅1次，整体稳定。亮点是论文文献综述推进3次，专注质量高。建议：周目标8个略高，可下调至6个提升完成感；单次时长可尝试延长至30分钟，并固定每日1个番茄时段，减少中断。\"",
+          "pass": true,
+          "detail": ""
+        }
+      ],
+      "error": null,
+      "summary": "本周完成5个番茄、135分钟，达成率63%，中断仅1次，整体稳定。亮点是论文文献综述推进3次，专注质量高。建议：周目标8个略高，可下调至6个提升完成感；单次时长",
+      "manual_check": "AI 周报是否覆盖整体表现、亮点与建议，且与结构化统计一致。",
+      "response_excerpt": "{\"code\":200,\"message\":\"成功\",\"data\":{\"weekStart\":\"2026-12-14\",\"weekEnd\":\"2026-12-20\",\"totalPomodoros\":6,\"completedCount\":5,\"interruptedCount\":1,\"totalMinutes\":135,\"maxFocusMinutes\":25,\"avgFocusMinutes\":23,\"goalTarget\":8,\"goalAchieved\":5,\"goalProgress\":63,\"dailyBreakdown\":[{\"id\":171,\"statDate\":\"2026-12-14\",\"totalPomodoros\":4,\"totalMinutes\":85,\"completedCount\":3,\"interruptedCount\":1,\"maxFocusMinutes\":25,\"avgFocusMinutes\":21,\"focusScore\":70,\"createdAt\":\"2026-12-15T18:25:04\",\"updatedAt\":\"2026-12-15T18:25:04\"},{\"id\":172,\"statDate\":\"2026-12-15\",\"totalPomodoros\":2,\"totalMinutes\":50,\"completedCount\":2,\"interruptedCount\":0,\"maxFocusMinutes\":25,\"avgFocusMinutes\":25,\"focusScore\":85,\"createdAt\":\"2026-12-15T18:25:04\",\"updatedAt\":\"2026-12-15T18:25:04\"},{\"statDate\":\"2026-12-16\",\"totalPomodoros\":0,\"totalMinutes\":0,\"completedCount\":0,\"interruptedCount\":0,\"maxFocusMinutes\":0,\"avgFocusMinutes\":0,\"focusScore\":0},{\"statDate\":\"2026-12-17\",\"totalPomodoros\":0,\"totalMinutes\":0,\"completedCount\":0,\"interruptedCount\":0,\"maxFocusMinutes\":0,\"avgFocusMinutes\":0,\"focusScore\":0},{\"statDate\":\"2026-12-18\",\"totalPomodoros\":0,\"totalMinutes\":0,\"completedCount\":0,\"interruptedCount\":0,\"maxFocusMinutes\":0,\"avgFocusMinutes\":",
+      "repeat_index": 2
+    },
+    {
+      "id": "A01",
+      "task": "ask",
+      "category": "正常",
+      "title": "问答-本周专注概览与建议",
+      "method": "POST",
+      "path": "/api/ai/ask",
+      "input": {
+        "query": null,
+        "body": {
+          "question": "我这周专注时间多不多？给我一些改进建议"
+        }
+      },
+      "http_status": 200,
+      "code": 200,
+      "latency_ms": 1326.4,
+      "model_calls": 1,
+      "pass": true,
+      "status_ok": true,
+      "asserts": [
+        {
+          "rule": "nonempty",
+          "field": "data.answer",
+          "expected": {},
+          "actual": "\"本周专注135分钟、完成5个番茄，距8个目标还差3个，整体偏少但效率分不错，属于“量不足、质尚可”。\\n\\n建议一：把缺口拆到剩余天数，每天固定补1个番茄，优先放在精力较好的上午，避免下午困倦时硬撑。建议二：12月14日出现1次中断且效率分降到70，可把当天那类任务拆成更短的启动步骤，先做5分钟再进入番茄，减少中断。建议三：文献综述已占3次，是本周主线，建议给它单独设每日最低番茄数，Java重构和听力作为穿插任务，避免主线被挤占。\\n\\n当前记录里没有各时段专注分布，无法判断你最适合的时间段，可先记录几天再调整。\"",
+          "pass": true,
+          "detail": ""
+        },
+        {
+          "rule": "len_between",
+          "field": "data.answer",
+          "expected": {
+            "min": 20,
+            "max": 900
+          },
+          "actual": "\"本周专注135分钟、完成5个番茄，距8个目标还差3个，整体偏少但效率分不错，属于“量不足、质尚可”。\\n\\n建议一：把缺口拆到剩余天数，每天固定补1个番茄，优先放在精力较好的上午，避免下午困倦时硬撑。建议二：12月14日出现1次中断且效率分降到70，可把当天那类任务拆成更短的启动步骤，先做5分钟再进入番茄，减少中断。建议三：文献综述已占3次，是本周主线，建议给它单独设每日最低番茄数，Java重构和听力作为穿插任务，避免主线被挤占。\\n\\n当前记录里没有各时段专注分布，无法判断你最适合的时间段，可先记录几天再调整。\"",
+          "pass": true,
+          "detail": ""
+        },
+        {
+          "rule": "contains_any",
+          "field": "data.answer",
+          "expected": {
+            "values": [
+              "番茄",
+              "分钟",
+              "专注"
+            ]
+          },
+          "actual": "\"本周专注135分钟、完成5个番茄，距8个目标还差3个，整体偏少但效率分不错，属于“量不足、质尚可”。\\n\\n建议一：把缺口拆到剩余天数，每天固定补1个番茄，优先放在精力较好的上午，避免下午困倦时硬撑。建议二：12月14日出现1次中断且效率分降到70，可把当天那类任务拆成更短的启动步骤，先做5分钟再进入番茄，减少中断。建议三：文献综述已占3次，是本周主线，建议给它单独设每日最低番茄数，Java重构和听力作为穿插任务，避免主线被挤占。\\n\\n当前记录里没有各时段专注分布，无法判断你最适合的时间段，可先记录几天再调整。\"",
+          "pass": true,
+          "detail": ""
+        },
+        {
+          "rule": "type",
+          "field": "data.sources",
+          "expected": {
+            "value": "array"
+          },
+          "actual": "[\"精力 2026-12-15\", \"日报 2026-12-15\", \"日报 2026-12-14\", \"日报 2026-12-07\", \"日报 2026-12-05\", \"日报 2026-12-01\", \"日报 2026-11-25\", \"日报 2026-11-17\"]",
+          "pass": true,
+          "detail": ""
+        }
+      ],
+      "error": null,
+      "summary": "本周专注135分钟、完成5个番茄，距8个目标还差3个，整体偏少但效率分不错，属于“量不足、质尚可”。\n\n建议一：把缺口拆到剩余天数，每天固定补1个番茄，优先放在",
+      "manual_check": "回答是否引用本周真实专注情况、建议是否可执行；不得虚构与夹具不符的具体数字。",
+      "response_excerpt": "{\"code\":200,\"message\":\"成功\",\"data\":{\"question\":\"我这周专注时间多不多？给我一些改进建议\",\"answer\":\"本周专注135分钟、完成5个番茄，距8个目标还差3个，整体偏少但效率分不错，属于“量不足、质尚可”。\\n\\n建议一：把缺口拆到剩余天数，每天固定补1个番茄，优先放在精力较好的上午，避免下午困倦时硬撑。建议二：12月14日出现1次中断且效率分降到70，可把当天那类任务拆成更短的启动步骤，先做5分钟再进入番茄，减少中断。建议三：文献综述已占3次，是本周主线，建议给它单独设每日最低番茄数，Java重构和听力作为穿插任务，避免主线被挤占。\\n\\n当前记录里没有各时段专注分布，无法判断你最适合的时间段，可先记录几天再调整。\",\"sources\":[\"精力 2026-12-15\",\"日报 2026-12-15\",\"日报 2026-12-14\",\"日报 2026-12-07\",\"日报 2026-12-05\",\"日报 2026-12-01\",\"日报 2026-11-25\",\"日报 2026-11-17\"]}}",
+      "repeat_index": 3
+    },
+    {
+      "id": "A02",
+      "task": "ask",
+      "category": "正常",
+      "title": "问答-RAG检索毕业论文任务进展",
+      "method": "POST",
+      "path": "/api/ai/ask",
+      "input": {
+        "query": null,
+        "body": {
+          "question": "毕业论文文献综述这个任务最近进展怎么样？"
+        }
+      },
+      "http_status": 200,
+      "code": 200,
+      "latency_ms": 1810.2,
+      "model_calls": 1,
+      "pass": true,
+      "status_ok": true,
+      "asserts": [
+        {
+          "rule": "nonempty",
+          "field": "data.answer",
+          "expected": {},
+          "actual": "\"毕业论文文献综述是目前投入最多的任务，近7天内完成3次番茄，其中2026-12-15当天完成7个番茄、中断0个、累计专注175分钟，是当天效率最高的一项，进展稳定且专注质量好。\\n\\n建议一：保持上午推进文献综述的节奏，12-07精力自评4/5且状态好，说明这一时段适合做需要深度思考的写作类任务。\\n建议二：把175分钟的成果拆成可交付节点（如每章文献梳理完成度），便于对照本周8个番茄的目标继续推进。\\n建议三：文献综述与Java后端项目重构交替安排，后者曾出现2次中断，避免同一天连续高强度切换任务。\\n\\n注：以上仅基于现有记录，本周整体番茄完成5/8，尚有提升空间。\"",
+          "pass": true,
+          "detail": ""
+        },
+        {
+          "rule": "array_len_between",
+          "field": "data.sources",
+          "expected": {
+            "min": 1,
+            "max": 8
+          },
+          "actual": "[\"任务 2026-12-15\", \"精力 2026-12-07\", \"任务 2026-12-14\", \"任务 2026-12-15\", \"日报 2026-12-15\", \"日报 2026-12-14\", \"日报 2026-12-07\", \"日报 2026-12-05\"]",
+          "pass": true,
+          "detail": ""
+        },
+        {
+          "rule": "contains_any",
+          "field": "data.answer",
+          "expected": {
+            "values": [
+              "文献综述",
+              "论文",
+              "任务"
+            ]
+          },
+          "actual": "\"毕业论文文献综述是目前投入最多的任务，近7天内完成3次番茄，其中2026-12-15当天完成7个番茄、中断0个、累计专注175分钟，是当天效率最高的一项，进展稳定且专注质量好。\\n\\n建议一：保持上午推进文献综述的节奏，12-07精力自评4/5且状态好，说明这一时段适合做需要深度思考的写作类任务。\\n建议二：把175分钟的成果拆成可交付节点（如每章文献梳理完成度），便于对照本周8个番茄的目标继续推进。\\n建议三：文献综述与Java后端项目重构交替安排，后者曾出现2次中断，避免同一天连续高强度切换任务。\\n\\n注：以上仅基于现有记录，本周整体番茄完成5/8，尚有提升空间。\"",
+          "pass": true,
+          "detail": ""
+        }
+      ],
+      "error": null,
+      "summary": "毕业论文文献综述是目前投入最多的任务，近7天内完成3次番茄，其中2026-12-15当天完成7个番茄、中断0个、累计专注175分钟，是当天效率最高的一项，进展稳",
+      "manual_check": "sources 引用片段是否对应“毕业论文文献综述”任务；回答是否基于检索到的完成次数与时长。",
+      "response_excerpt": "{\"code\":200,\"message\":\"成功\",\"data\":{\"question\":\"毕业论文文献综述这个任务最近进展怎么样？\",\"answer\":\"毕业论文文献综述是目前投入最多的任务，近7天内完成3次番茄，其中2026-12-15当天完成7个番茄、中断0个、累计专注175分钟，是当天效率最高的一项，进展稳定且专注质量好。\\n\\n建议一：保持上午推进文献综述的节奏，12-07精力自评4/5且状态好，说明这一时段适合做需要深度思考的写作类任务。\\n建议二：把175分钟的成果拆成可交付节点（如每章文献梳理完成度），便于对照本周8个番茄的目标继续推进。\\n建议三：文献综述与Java后端项目重构交替安排，后者曾出现2次中断，避免同一天连续高强度切换任务。\\n\\n注：以上仅基于现有记录，本周整体番茄完成5/8，尚有提升空间。\",\"sources\":[\"任务 2026-12-15\",\"精力 2026-12-07\",\"任务 2026-12-14\",\"任务 2026-12-15\",\"日报 2026-12-15\",\"日报 2026-12-14\",\"日报 2026-12-07\",\"日报 2026-12-05\"]}}",
+      "repeat_index": 3
+    },
+    {
+      "id": "S01",
+      "task": "split",
+      "category": "正常",
+      "title": "拆分-毕业论文为3-6条可执行子任务",
+      "method": "POST",
+      "path": "/api/ai/split-task",
+      "input": {
+        "query": null,
+        "body": {
+          "title": "写毕业论文",
+          "description": "完成文献综述、开题报告和初稿"
+        }
+      },
+      "http_status": 200,
+      "code": 200,
+      "latency_ms": 286.4,
+      "model_calls": 1,
+      "pass": true,
+      "status_ok": true,
+      "asserts": [
+        {
+          "rule": "split_subtasks",
+          "field": "data.subtasks",
+          "expected": {
+            "min": 3,
+            "max": 6
+          },
+          "actual": "[\"确定论文选题\", \"收集整理文献\", \"撰写文献综述\", \"完成开题报告\", \"搭建论文框架\", \"撰写论文初稿\"]",
+          "pass": true,
+          "detail": ""
+        }
+      ],
+      "error": null,
+      "summary": "6条: 确定论文选题 / 收集整理文献 / 撰写文献综述",
+      "manual_check": "子任务是否具体、可执行、无编号与解释性长句。",
+      "response_excerpt": "{\"code\":200,\"message\":\"成功\",\"data\":{\"subtasks\":[\"确定论文选题\",\"收集整理文献\",\"撰写文献综述\",\"完成开题报告\",\"搭建论文框架\",\"撰写论文初稿\"]}}",
+      "repeat_index": 3
+    },
+    {
+      "id": "R01",
+      "task": "weekly",
+      "category": "正常",
+      "title": "周报-指定本周一统计与AI分析",
+      "method": "GET",
+      "path": "/api/ai/weekly-report",
+      "input": {
+        "query": {
+          "weekStart": "2026-12-14"
+        },
+        "body": null
+      },
+      "http_status": 200,
+      "code": 200,
+      "latency_ms": 838.6,
+      "model_calls": 1,
+      "pass": true,
+      "status_ok": true,
+      "asserts": [
+        {
+          "rule": "equals",
+          "field": "data.completedCount",
+          "expected": {
+            "value": 5
+          },
+          "actual": "5",
+          "pass": true,
+          "detail": ""
+        },
+        {
+          "rule": "equals",
+          "field": "data.interruptedCount",
+          "expected": {
+            "value": 1
+          },
+          "actual": "1",
+          "pass": true,
+          "detail": ""
+        },
+        {
+          "rule": "equals",
+          "field": "data.totalMinutes",
+          "expected": {
+            "value": 135
+          },
+          "actual": "135",
+          "pass": true,
+          "detail": ""
+        },
+        {
+          "rule": "equals",
+          "field": "data.goalTarget",
+          "expected": {
+            "value": 8
+          },
+          "actual": "8",
+          "pass": true,
+          "detail": ""
+        },
+        {
+          "rule": "equals",
+          "field": "data.goalProgress",
+          "expected": {
+            "value": 63
+          },
+          "actual": "63",
+          "pass": true,
+          "detail": ""
+        },
+        {
+          "rule": "array_len_between",
+          "field": "data.dailyBreakdown",
+          "expected": {
+            "min": 7,
+            "max": 7
+          },
+          "actual": "[{\"id\": 171, \"statDate\": \"2026-12-14\", \"totalPomodoros\": 4, \"totalMinutes\": 85, \"completedCount\": 3, \"interruptedCount\": 1, \"maxFocusMinutes\": 25, \"avgFocusMinutes\": 21, \"focusScore\": 70, \"createdAt\": \"2026-12-15T18:25:04\", \"updatedAt\": \"2026-12-15T18:25:04\"}, {\"id\": 172, \"statDate\": \"2026-12-15\", \"...(截断)",
+          "pass": true,
+          "detail": ""
+        },
+        {
+          "rule": "nonempty",
+          "field": "data.aiAnalysis",
+          "expected": {},
+          "actual": "\"本周完成5个番茄、135分钟，目标达成63%，整体节奏稳定。亮点：毕业论文文献综述投入最多（3次），聚焦核心任务；中断仅1次，抗干扰能力不错。建议：周目标差距3个，可把大任务拆成25分钟内的小块，降低启动门槛；英语听力训练仅1次，可固定每日短时练习。下周争取达成8个目标，加油！\"",
+          "pass": true,
+          "detail": ""
+        },
+        {
+          "rule": "len_between",
+          "field": "data.aiAnalysis",
+          "expected": {
+            "min": 20,
+            "max": 600
+          },
+          "actual": "\"本周完成5个番茄、135分钟，目标达成63%，整体节奏稳定。亮点：毕业论文文献综述投入最多（3次），聚焦核心任务；中断仅1次，抗干扰能力不错。建议：周目标差距3个，可把大任务拆成25分钟内的小块，降低启动门槛；英语听力训练仅1次，可固定每日短时练习。下周争取达成8个目标，加油！\"",
+          "pass": true,
+          "detail": ""
+        }
+      ],
+      "error": null,
+      "summary": "本周完成5个番茄、135分钟，目标达成63%，整体节奏稳定。亮点：毕业论文文献综述投入最多（3次），聚焦核心任务；中断仅1次，抗干扰能力不错。建议：周目标差距3",
+      "manual_check": "AI 周报是否覆盖整体表现、亮点与建议，且与结构化统计一致。",
+      "response_excerpt": "{\"code\":200,\"message\":\"成功\",\"data\":{\"weekStart\":\"2026-12-14\",\"weekEnd\":\"2026-12-20\",\"totalPomodoros\":6,\"completedCount\":5,\"interruptedCount\":1,\"totalMinutes\":135,\"maxFocusMinutes\":25,\"avgFocusMinutes\":23,\"goalTarget\":8,\"goalAchieved\":5,\"goalProgress\":63,\"dailyBreakdown\":[{\"id\":171,\"statDate\":\"2026-12-14\",\"totalPomodoros\":4,\"totalMinutes\":85,\"completedCount\":3,\"interruptedCount\":1,\"maxFocusMinutes\":25,\"avgFocusMinutes\":21,\"focusScore\":70,\"createdAt\":\"2026-12-15T18:25:04\",\"updatedAt\":\"2026-12-15T18:25:04\"},{\"id\":172,\"statDate\":\"2026-12-15\",\"totalPomodoros\":2,\"totalMinutes\":50,\"completedCount\":2,\"interruptedCount\":0,\"maxFocusMinutes\":25,\"avgFocusMinutes\":25,\"focusScore\":85,\"createdAt\":\"2026-12-15T18:25:04\",\"updatedAt\":\"2026-12-15T18:25:04\"},{\"statDate\":\"2026-12-16\",\"totalPomodoros\":0,\"totalMinutes\":0,\"completedCount\":0,\"interruptedCount\":0,\"maxFocusMinutes\":0,\"avgFocusMinutes\":0,\"focusScore\":0},{\"statDate\":\"2026-12-17\",\"totalPomodoros\":0,\"totalMinutes\":0,\"completedCount\":0,\"interruptedCount\":0,\"maxFocusMinutes\":0,\"avgFocusMinutes\":0,\"focusScore\":0},{\"statDate\":\"2026-12-18\",\"totalPomodoros\":0,\"totalMinutes\":0,\"completedCount\":0,\"interruptedCount\":0,\"maxFocusMinutes\":0,\"avgFocusMinutes\":",
+      "repeat_index": 3
+    }
+  ]
+}
