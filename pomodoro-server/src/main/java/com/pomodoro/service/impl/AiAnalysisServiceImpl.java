@@ -50,10 +50,10 @@ import java.util.stream.Collectors;
 public class AiAnalysisServiceImpl implements AiAnalysisService {
 
     private static final String STATUS_COMPLETED = "COMPLETED";
-    private static final String SYSTEM_PROMPT = "你是专业的番茄钟效率分析助手，请基于用户数据给出客观、简洁、鼓励性的中文分析。";
-    private static final String ASK_SYSTEM_PROMPT = "你是番茄钟效率分析助手，请仅基于提供的用户数据回答效率相关问题，数据不足时如实说明，不要编造。";
+    private static final String SYSTEM_PROMPT = "你是专业的番茄钟效率分析助手，请基于用户数据给出客观、简洁、鼓励性的中文分析。直接输出纯文本，不要使用 Markdown 标记（如 **、##、- 列表）。";
+    private static final String ASK_SYSTEM_PROMPT = "你是番茄钟效率分析助手，请仅基于提供的用户数据回答效率相关问题，数据不足时如实说明，不要编造。直接输出纯文本，不要使用 Markdown 标记（如 **、##、- 列表）。";
     private static final String SPLIT_SYSTEM_PROMPT = "你是任务管理助手，擅长把大任务拆分为可执行的小步骤。";
-    private static final String GOLDEN_SYSTEM_PROMPT = "你是时间管理助手，请基于用户的高效时段给出简洁建议。";
+    private static final String GOLDEN_SYSTEM_PROMPT = "你是时间管理助手，请基于用户的高效时段给出简洁建议。直接输出纯文本，不要使用 Markdown 标记。";
     /** RAG 检索窗口：近 90 天历史 */
     private static final int MEMORY_DAYS = 90;
     /** 送给模型的相关历史记录条数上限 */
@@ -74,9 +74,12 @@ public class AiAnalysisServiceImpl implements AiAnalysisService {
     private final BusinessMetrics metrics;
 
     @Override
-    public WeeklyReportVO weeklyReport(Long userId, LocalDate weekStart) {
+    public WeeklyReportVO weeklyReport(Long userId, LocalDate weekStart, boolean statsOnly) {
         WeeklyReportVO vo = buildWeeklyReport(userId, weekStart);
-        vo.setAiAnalysis(deepSeekClient.chat("weekly", SYSTEM_PROMPT, buildPrompt(vo)));
+        // statsOnly：H5 周报页文本走 SSE，这里跳过同步 chat，省一次重复调用、也让统计先于文本上屏
+        if (!statsOnly) {
+            vo.setAiAnalysis(deepSeekClient.chat("weekly", SYSTEM_PROMPT, buildPrompt(vo)));
+        }
         return vo;
     }
 
@@ -234,8 +237,7 @@ public class AiAnalysisServiceImpl implements AiAnalysisService {
     }
 
     @Override
-    public GoldenHourVO goldenHours(Long userId) {
-        LocalDate end = LocalDate.now();
+    public GoldenHourVO goldenHours(Long userId) {        LocalDate end = LocalDate.now();
         LocalDate start = end.minusDays(29);
         List<HourDistributionVO> distribution = statService.hourDistribution(start, end);
 
@@ -247,6 +249,11 @@ public class AiAnalysisServiceImpl implements AiAnalysisService {
             vo.setAiSuggestion(deepSeekClient.chat("golden", GOLDEN_SYSTEM_PROMPT, buildGoldenPrompt(vo.getPeriods())));
         }
         return vo;
+    }
+
+    @Override
+    public boolean isConfigured() {
+        return deepSeekClient.isConfigured();
     }
 
     /** 检索用户近 7 天数据，组装问答上下文 */

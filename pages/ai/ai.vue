@@ -23,7 +23,7 @@
 
 			<view class="analysis">
 				<text class="a-title">{{ t('aiAnalysis') }}{{ streaming && !analysis ? '（' + t('generating') + '）' : '' }}</text>
-				<text class="a-body">{{ analysis || (streaming ? '' : t('aiNotReady')) }}</text>
+				<text class="a-body">{{ analysis || (streaming ? '' : notReadyText) }}</text>
 			</view>
 		</template>
 
@@ -70,7 +70,7 @@
 </template>
 
 <script>
-	import { dailyReport, weeklyReport, monthlyReport, streamWeeklyReport, ask, splitTask, goldenHours } from '../../api/ai.js'
+	import { dailyReport, weeklyReport, monthlyReport, streamWeeklyReport, ask, splitTask, goldenHours, aiStatus } from '../../api/ai.js'
 
 	export default {
 		data() {
@@ -96,15 +96,21 @@
 				splitDesc: '',
 				subtasks: [],
 				splitting: false,
-				golden: { periods: [], aiSuggestion: '' }
+				golden: { periods: [], aiSuggestion: '' },
+				aiConfigured: null // null=状态未知，true/false=已取到后端标志
 			}
 		},
 		computed: {
 			isReport() {
 				return ['daily', 'weekly', 'monthly'].indexOf(this.mode) >= 0
+			},
+			// 报告文本空位处的兜底文案：区分「服务端未配置 AI」与「已配置但暂无数据/生成失败」
+			notReadyText() {
+				return this.aiConfigured === false ? this.t('aiUnavailable') : this.t('aiNoData')
 			}
 		},
 		onLoad() {
+			aiStatus().then((d) => { this.aiConfigured = !!(d && d.configured) }).catch(() => {})
 			this.load()
 		},
 		methods: {
@@ -128,7 +134,7 @@
 						this.analysis = d.aiAnalysis || ''
 					}).catch(() => {})
 				} else if (this.mode === 'weekly') {
-					weeklyReport().then((d) => {
+					weeklyReport(null, { statsOnly: true }).then((d) => {
 						this.stat = { pomodoros: d.totalPomodoros, minutes: d.totalMinutes, score: d.avgFocusMinutes }
 					}).catch(() => {})
 					this.streaming = true
@@ -139,7 +145,7 @@
 						() => {
 							if (seq !== this.streamSeq) return
 							this.streaming = false
-							if (!this.analysis) this.analysis = this.t('aiNotReady')
+							if (!this.analysis) this.analysis = this.notReadyText
 						}
 					)
 				} else {
@@ -158,7 +164,7 @@
 				this.askAnswer = ''
 				this.askSources = []
 				ask(this.askQ.trim()).then((d) => {
-					this.askAnswer = d.answer || this.t('aiUnavailable')
+					this.askAnswer = d.answer || this.notReadyText
 					this.askSources = d.sources || []
 				}).catch(() => {}).finally(() => { this.asking = false })
 			},
@@ -172,7 +178,7 @@
 				splitTask(this.splitTitle.trim(), this.splitDesc.trim()).then((d) => {
 					this.subtasks = d.subtasks || []
 					if (!this.subtasks.length) {
-						uni.showToast({ title: this.t('aiUnavailable'), icon: 'none' })
+						uni.showToast({ title: this.notReadyText, icon: 'none' })
 					}
 				}).catch(() => {}).finally(() => { this.splitting = false })
 			},

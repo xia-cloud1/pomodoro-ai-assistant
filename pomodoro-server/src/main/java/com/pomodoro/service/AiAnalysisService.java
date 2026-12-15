@@ -16,9 +16,11 @@ import java.time.LocalDate;
 public interface AiAnalysisService {
 
     /**
-     * 生成周报（结构化数据 + 可选 AI 分析），weekStart 为空默认本周
+     * 生成周报（结构化数据 + 可选 AI 分析），weekStart 为空默认本周。
+     * statsOnly=true 时跳过 AI 文本生成：H5 周报页的文本走 SSE 流式接口，
+     * 普通接口只需要统计字段——同步再跑一次 chat 属于重复计费。
      */
-    WeeklyReportVO weeklyReport(Long userId, LocalDate weekStart);
+    WeeklyReportVO weeklyReport(Long userId, LocalDate weekStart, boolean statsOnly);
 
     /**
      * 流式生成周报（SSE 推送 AI 文本），未配置 key 时降级发一条提示
@@ -50,4 +52,9 @@ public interface AiAnalysisService {
      * 黄金专注时段：近 30 天峰值时段 + 可选 AI 建议
      */
     GoldenHourVO goldenHours(Long userId);
+
+    /**
+     * AI 能力是否可用（服务端是否配置了可用的 DeepSeek key）
+     */
+    boolean isConfigured();
 }
