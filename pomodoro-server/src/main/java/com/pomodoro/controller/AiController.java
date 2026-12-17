@@ -1,6 +1,7 @@
 package com.pomodoro.controller;
 
 import com.pomodoro.common.Result;
+import com.pomodoro.common.annotation.RateLimit;
 import com.pomodoro.dto.ai.AskRequest;
 import com.pomodoro.dto.ai.SplitTaskRequest;
 import com.pomodoro.security.UserContext;
@@ -79,6 +80,8 @@ public class AiController {
      * 效率问答（RAG）
      */
     @PostMapping("/ask")
+    // 实验10 防护 P6：自由文本问答是模型调用与成本入口，按 IP+方法固定窗口限流，超限返回 429
+    @RateLimit(limit = 6, windowSeconds = 60)
     public Result<AskVO> ask(@Valid @RequestBody AskRequest request) {
         return Result.success(aiAnalysisService.ask(UserContext.requireUserId(), request.getQuestion()));
     }
@@ -87,6 +90,8 @@ public class AiController {
      * AI 任务拆分
      */
     @PostMapping("/split-task")
+    // 实验10 防护 P6：任务拆分同样触发模型调用，按 IP+方法限流，防止批量调用消耗额度
+    @RateLimit(limit = 6, windowSeconds = 60)
     public Result<SplitTaskVO> splitTask(@Valid @RequestBody SplitTaskRequest request) {
         return Result.success(aiAnalysisService.splitTask(UserContext.requireUserId(), request.getTitle(), request.getDescription()));
     }

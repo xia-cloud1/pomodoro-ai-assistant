@@ -1,0 +1,13 @@
+
+test_approval_accepted (test_agent_harness.AgentHarnessTest.test_approval_accepted) ... ok
+test_approval_rejected (test_agent_harness.AgentHarnessTest.test_approval_rejected) ... ok
+test_invalid_argument_then_recover (test_agent_harness.AgentHarnessTest.test_invalid_argument_then_recover) ... ok
+test_max_steps_reached (test_agent_harness.AgentHarnessTest.test_max_steps_reached) ... ok
+test_normal_completion (test_agent_harness.AgentHarnessTest.test_normal_completion) ... ok
+test_tool_exception_reported (test_agent_harness.AgentHarnessTest.test_tool_exception_reported) ... ok
+test_unknown_tool_blocked (test_agent_harness.AgentHarnessTest.test_unknown_tool_blocked) ... ok
+
+----------------------------------------------------------------------
+Ran 7 tests in 0.014s
+
+OK

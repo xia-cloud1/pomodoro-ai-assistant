@@ -32,6 +32,8 @@ $srcArgs = foreach ($s in $Sources) {
 $argFile = Join-Path $Repo ("eval\build\javac-{0}.argfile" -f ([guid]::NewGuid().ToString("N").Substring(8)))
 $lines = @(
     "-encoding", "UTF-8",
+    # 实验10：保留方法参数名，供 Spring MVC 解析未显式写 value 的 @RequestParam/@PathVariable
+    "-parameters",
     "-cp", ('"' + $cp + '"'),
     "-processorpath", ('"' + $Lombok + '"'),
     "-processor", "lombok.launch.AnnotationProcessorHider`$AnnotationProcessor",
