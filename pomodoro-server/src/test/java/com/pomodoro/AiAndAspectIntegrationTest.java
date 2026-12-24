@@ -45,8 +45,10 @@ class AiAndAspectIntegrationTest {
     @BeforeEach
     void setUp() throws Exception {
         username = "it_ai_" + System.nanoTime();
-        postJson("/api/auth/register", Map.of("username", username, "password", "123456"), null);
-        JsonNode login = postJson("/api/auth/login", Map.of("username", username, "password", "123456"), null);
+        // 登录限流计数在内存且跨用例共享，用独立 IP 隔离，避免全量跑时互相挤占 10 次/分钟额度
+        String ip = "10.10." + (System.nanoTime() % 200 + 1) + "." + (System.nanoTime() / 200 % 200 + 1);
+        postJsonFromIp("/api/auth/register", Map.of("username", username, "password", "123456"), null, ip);
+        JsonNode login = postJsonFromIp("/api/auth/login", Map.of("username", username, "password", "123456"), null, ip);
         token = login.path("data").path("accessToken").asText();
         assertTrue(token.length() > 0);
     }

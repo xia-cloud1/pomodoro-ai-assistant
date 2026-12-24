@@ -141,8 +141,8 @@ Actuator（health / info / metrics） + Micrometer 业务埋点
 
 - AI 周报 / 日报 / 月报、效率问答、任务拆分、黄金专注时段
 - **效率问答接入轻量 RAG**：BM25 检索近 90 天日报 / 任务 / 精力记录，按相关度 + 时间衰减取 Top 8，返回引用来源
-- 周报 SSE 流式输出
-- **可降级设计**：未配置 API Key 或调用超时，返回空结果并提示，不影响任何本地功能
+- 周报 SSE 流式输出；统计数字走 `statsOnly` 轻量通道，与流式正文解耦（详见难点 23）
+- **可降级设计**：未配置 API Key 或调用超时，返回空结果并提示，不影响任何本地功能；状态端点让前端能区分「AI 未配置」与「暂无分析数据」两类提示
 - 分享海报：Java2D 服务端渲染 PNG（今日完成 / 专注分钟 / 效率得分 / 累计完成 / 连续打卡 / 等级积分）
 
 ### 工程化
@@ -257,7 +257,7 @@ Actuator（health / info / metrics） + Micrometer 业务埋点
 
 **方案**：项目不需要 mock 静态方法/final 类，改用子类 mock maker —— 新增 `src/test/resources/mockito-extensions/org.mockito.plugins.MockMaker`，内容为 `mock-maker-subclass`，无需任何 JVM 参数。
 
-**测试覆盖**：全量 **51 个测试**（7 个集成测试类共 30 个用例 + 5 个单测类共 21 个用例），集成用例覆盖：
+**测试覆盖**：全量 **53 个测试**（7 个集成测试类共 32 个用例 + 5 个单测类共 21 个用例），集成用例覆盖：
 - 认证、任务/标签/子任务/打卡；
 - **refresh token 轮换**：旧 token 复用 401、新 token 链式刷新、8 线程并发刷新只有一个赢者（本机走降级集合路径、CI 走 Redis GETDEL 路径，两种模式断言相同结果）；
 - 番茄主链路（完成 → 任务计数 → 周目标 → 日统计 → 积分 → 月报 → CSV）；
@@ -433,6 +433,18 @@ Actuator（health / info / metrics） + Micrometer 业务埋点
 **不破坏既有语义**：白名单按 jti 独立存储，多设备各自登录、各自轮换，互不踢下线；access token 维持难点 6 的「查用户存在性」策略，不引入黑名单。前端**零改动**——`request.js` 的单飞刷新里本来就有 `if (body.data.refreshToken)` 才写回的条件保存（向前兼容设计），后端从「只回 access」变成「access + 新 refresh」即生效。已知代价：两个 H5 标签页几乎同时刷新时，慢的那个会被 401 弹去重新登录——这是轮换的固有语义（重放必须失败），不是 bug。
 
 **验证**：`CoreFlowIntegrationTest` 断言轮换返回不同 jti 的新 token、旧 token 复用 401、新 token 可链式续刷且换出的 access 真实可用；`ConcurrencyIntegrationTest` 新增「同一 token 8 线程并发刷新只成功 1 个、赢者的新 token 仍可用」。两种部署模式断言相同结果：本机实测走降级集合路径，CI（Redis 7）走 GETDEL 路径。全量 51 个用例全绿。
+
+### 23. 配了真实 Key 才暴露：一次看周报，DeepSeek 被计费两次
+
+**现象**：AI 功能此前只验证过降级路径（未配置 Key）。配上真实 DeepSeek key 跑通后，从 `/actuator/prometheus` 的 `ai_call_total{feature="weekly"}` 发现：H5 页面每进一次周报 tab，`mode="chat"` 和 `mode="stream"` **各 +1**——同一份周报内容生成了两遍。原因是页面并行发两个请求：SSE 流式接口负责正文（该端的设计），普通 `weekly-report` 接口负责统计数字，但后者在服务端**同步跑一次完整 chat**（实测 0.9~3s），而它产出的 `aiAnalysis` 文本在 H5 端没有任何消费方（App/小程序降级路径才用它）。
+
+**连带竞态**：统计卡等的是这个慢响应，流式正文 270ms 首包就开始上屏——用户先看到 AI 写「本周完成 7 个番茄」，而头顶统计卡还定格在 `0/0/0`（无头 Edge 截图实锤），一两秒后才跳成真实数字。
+
+**方案**：`weekly-report` 增加 `statsOnly` 参数，为 true 时跳过 chat 只回结构化统计（实测 <100ms 返回）；H5 页面传该参数，App/小程序降级分支保持完整版不动。顺带把「AI 未配置」与「暂无数据」的文案歧义一起拆掉：新增 `GET /api/ai/status` 返回 `configured` 标志，前端据此分流提示。
+
+**效果**：H5 周报从两次计费降到一次；统计卡与流式正文几乎同时到达，0/0/0 竞态窗口消失；`AiAndAspectIntegrationTest` 补 2 个用例（statsOnly 与全量版统计字段一致且省略 aiAnalysis、status 端点未配置时报 false），全量 53 个用例全绿，并配真实 Key 复跑 7 端点 + 页面级 E2E 各一轮全过。
+
+**真实调用的第三个意外收获**：模型会把周报写成 Markdown（`**加粗**`、`## 标题`），而正文直接落在 `<text>` 组件里，星号原样上屏。前端不为此引入 Markdown 渲染器（小程序端成本高、只解决显示问题），改在四处 system prompt 统一加「输出纯文本、禁用 Markdown 标记」约束，E2E 加断言防回归——外部 LLM 依赖的输出格式假设，也要显式声明而不是默认乐观。
 
 ---
 
