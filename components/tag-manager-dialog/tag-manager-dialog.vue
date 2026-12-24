@@ -72,19 +72,24 @@
 
 <style>
 	.tag-mgr {
-		margin-bottom: 24rpx;
+		margin-bottom: 20rpx;
+		max-height: 420rpx;
+		overflow-y: auto;
 	}
 	.tag-row {
 		display: flex;
 		align-items: center;
-		padding: 20rpx 0;
-		border-bottom: 1rpx solid var(--border-light);
+		padding: 20rpx 20rpx;
+		margin-bottom: 10rpx;
+		background: var(--bg);
+		border-radius: 18rpx;
 	}
 	.tag-dot {
 		width: 24rpx;
 		height: 24rpx;
-		border-radius: 6rpx;
+		border-radius: 8rpx;
 		margin-right: 20rpx;
+		flex-shrink: 0;
 	}
 	.tag-row-name {
 		flex: 1;
@@ -92,22 +97,25 @@
 		color: var(--text);
 	}
 	.tag-row-del {
-		font-size: 32rpx;
-		color: var(--danger);
+		font-size: 28rpx;
+		color: var(--text3);
 		padding: 0 10rpx;
 	}
 	.tag-empty {
 		font-size: 26rpx;
 		color: var(--text4);
-		margin-bottom: 24rpx;
+		text-align: center;
+		padding: 20rpx 0 30rpx;
 	}
 	.input {
 		height: 88rpx;
-		border: 1rpx solid var(--border);
-		border-radius: 16rpx;
+		background: var(--bg);
+		border: 2rpx solid var(--border);
+		border-radius: 20rpx;
 		padding: 0 24rpx;
-		margin-bottom: 24rpx;
+		margin-bottom: 20rpx;
 		font-size: 30rpx;
+		box-sizing: border-box;
 	}
 	.ph {
 		color: var(--text4);

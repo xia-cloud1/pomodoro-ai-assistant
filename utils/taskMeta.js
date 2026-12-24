@@ -8,7 +8,8 @@ export const REPEAT_OPTIONS = ['NONE', 'DAILY', 'WEEKLY']
 export const TAG_COLORS = ['#FF6600', '#0066FF', '#2fb344', '#6b5ce7', '#f0a020']
 
 const QUAD_NAME_KEYS = { 1: 'quad1', 2: 'quad2', 3: 'quad3', 4: 'quad4' }
-const QUAD_COLORS = { 1: 'var(--danger)', 2: 'var(--primary)', 3: '#f0a020', 4: 'var(--text3)' }
+// 象限配色：与番茄红主色拉开区分度（紧急重要=红、重要不紧急=蓝、紧急不重要=橙、其余=灰）
+const QUAD_COLORS = { 1: 'var(--danger)', 2: '#4c7df0', 3: '#f0a020', 4: 'var(--text3)' }
 const REPEAT_NAME_KEYS = { NONE: 'repeatNone', DAILY: 'repeatDaily', WEEKLY: 'repeatWeekly' }
 const STATUS_NAME_KEYS = { 0: 'status0', 1: 'status1', 2: 'status2', 3: 'status3' }
 

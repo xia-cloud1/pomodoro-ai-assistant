@@ -1,7 +1,10 @@
 <template>
 	<view class="goal-card">
 		<view class="goal-head">
-			<text class="goal-label">{{ t('weeklyGoal') }}</text>
+			<view class="goal-title">
+				<text class="goal-icon">🎯</text>
+				<text class="goal-label">{{ t('weeklyGoal') }}</text>
+			</view>
 			<text class="goal-edit" @click="$emit('edit')">{{ t('goalEdit') }}</text>
 		</view>
 		<view v-if="goal && goal.targetPomodoros">
@@ -41,15 +44,24 @@
 
 <style>
 	.goal-card {
-		margin-top: 80rpx;
+		margin-top: 28rpx;
 		background: var(--card);
-		border-radius: 20rpx;
-		padding: 28rpx;
+		border-radius: 28rpx;
+		padding: 28rpx 30rpx;
+		box-shadow: var(--shadow-sm);
 	}
 	.goal-head {
 		display: flex;
 		justify-content: space-between;
 		align-items: center;
+	}
+	.goal-title {
+		display: flex;
+		align-items: center;
+	}
+	.goal-icon {
+		font-size: 32rpx;
+		margin-right: 12rpx;
 	}
 	.goal-label {
 		font-size: 30rpx;
@@ -57,8 +69,11 @@
 		color: var(--text);
 	}
 	.goal-edit {
-		font-size: 26rpx;
+		font-size: 24rpx;
 		color: var(--primary);
+		background: var(--primary-light);
+		padding: 8rpx 24rpx;
+		border-radius: 28rpx;
 	}
 	.goal-nums {
 		display: flex;
@@ -66,9 +81,10 @@
 		margin-top: 20rpx;
 	}
 	.goal-done {
-		font-size: 56rpx;
+		font-size: 60rpx;
 		font-weight: bold;
 		color: var(--primary);
+		line-height: 1;
 	}
 	.goal-target {
 		font-size: 28rpx;
@@ -76,30 +92,34 @@
 		margin-left: 10rpx;
 	}
 	.goal-percent {
-		font-size: 28rpx;
-		color: var(--text2);
+		font-size: 26rpx;
+		font-weight: bold;
+		color: var(--primary);
 		margin-left: auto;
 	}
 	.goal-bar {
 		height: 16rpx;
 		background: var(--border);
 		border-radius: 8rpx;
-		margin-top: 16rpx;
+		margin-top: 18rpx;
 		overflow: hidden;
 	}
 	.goal-bar-inner {
 		height: 100%;
-		background: var(--primary);
+		background: var(--gradient);
 		border-radius: 8rpx;
+		transition: width 0.3s ease;
 	}
 	.goal-range {
-		font-size: 24rpx;
+		font-size: 22rpx;
 		color: var(--text4);
 		margin-top: 12rpx;
+		display: block;
 	}
 	.goal-empty {
 		font-size: 26rpx;
 		color: var(--text4);
 		margin-top: 16rpx;
+		display: block;
 	}
 </style>

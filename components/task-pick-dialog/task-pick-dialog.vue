@@ -34,13 +34,15 @@
 <style>
 	.task-list {
 		max-height: 560rpx;
-		margin-bottom: 24rpx;
+		margin-bottom: 20rpx;
 	}
 	.task-opt {
 		display: flex;
 		align-items: center;
-		padding: 22rpx 0;
-		border-bottom: 1rpx solid var(--border-light);
+		padding: 24rpx 20rpx;
+		margin-bottom: 12rpx;
+		background: var(--bg);
+		border-radius: 20rpx;
 	}
 	.to-name {
 		flex: 1;
@@ -51,8 +53,15 @@
 		white-space: nowrap;
 	}
 	.to-check {
-		font-size: 30rpx;
-		color: var(--primary);
+		font-size: 26rpx;
+		color: #ffffff;
+		font-weight: bold;
+		width: 40rpx;
+		height: 40rpx;
+		line-height: 40rpx;
+		text-align: center;
+		border-radius: 50%;
+		background: var(--primary);
 		margin-left: 16rpx;
 	}
 	.task-empty {

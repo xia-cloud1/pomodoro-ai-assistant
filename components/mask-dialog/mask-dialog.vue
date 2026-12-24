@@ -54,10 +54,17 @@
 		z-index: 10;
 	}
 	.dialog {
-		width: 600rpx;
+		width: 620rpx;
+		box-sizing: border-box;
 		background: var(--card);
-		border-radius: 24rpx;
-		padding: 40rpx;
+		border-radius: 32rpx;
+		padding: 44rpx 40rpx 36rpx;
+		box-shadow: 0 24rpx 60rpx rgba(0, 0, 0, 0.18);
+		animation: dialog-in 0.18s ease-out;
+	}
+	@keyframes dialog-in {
+		from { opacity: 0; transform: translateY(20rpx) scale(0.97); }
+		to { opacity: 1; transform: translateY(0) scale(1); }
 	}
 	.d-title {
 		font-size: 34rpx;
@@ -65,27 +72,43 @@
 		color: var(--text);
 		display: block;
 		margin-bottom: 30rpx;
+		text-align: center;
 	}
 	.d-actions {
 		display: flex;
 		gap: 20rpx;
-		margin-top: 10rpx;
+		margin-top: 16rpx;
 	}
 	.d-btn {
 		flex: 1;
-		border-radius: 16rpx;
+		height: 84rpx;
+		line-height: 84rpx;
+		padding: 0;
+		margin: 0;
+		border-radius: 42rpx;
 		font-size: 30rpx;
+		font-weight: bold;
 	}
-	.cancel {
+	.d-btn::after,
+	.d-btn::before,
+	uni-button.d-btn::after,
+	uni-button.d-btn::before {
+		display: none !important;
+		border: none !important;
+	}
+	/* 选择器带上 .d-btn，避免 H5 下未 scoped 的组件样式里裸 .danger 类串到
+	   其他页面同名的 .danger（如「我的」页注销行）上 */
+	.d-btn.cancel {
 		background: var(--fill);
 		color: var(--text2);
 	}
-	.ok {
-		background: var(--primary);
-		color: var(--card);
+	.d-btn.ok {
+		background-color: var(--primary);
+		background-image: linear-gradient(135deg, #ff8a5c 0%, #f25a4a 100%);
+		color: #ffffff;
 	}
-	.danger {
+	.d-btn.danger {
 		background: var(--danger);
-		color: var(--card);
+		color: #ffffff;
 	}
 </style>

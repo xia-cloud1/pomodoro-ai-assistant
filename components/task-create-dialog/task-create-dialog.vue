@@ -12,7 +12,7 @@
 				@click="form.repeatType = r">{{ t(repeatNameKey(r)) }}</text>
 		</view>
 		<picker mode="date" @change="onDate">
-			<view class="date">{{ t('dueDate') }}：{{ form.dueDate || t('noLimit') }}</view>
+			<view class="date">📅 {{ t('dueDate') }}：{{ form.dueDate || t('noLimit') }}</view>
 		</picker>
 		<view v-if="tags.length" class="tag-block">
 			<text class="block-label">{{ t('tags') }}</text>
@@ -90,11 +90,13 @@
 <style>
 	.input {
 		height: 88rpx;
-		border: 1rpx solid var(--border);
-		border-radius: 16rpx;
+		background: var(--bg);
+		border: 2rpx solid var(--border);
+		border-radius: 20rpx;
 		padding: 0 24rpx;
-		margin-bottom: 24rpx;
+		margin-bottom: 20rpx;
 		font-size: 30rpx;
+		box-sizing: border-box;
 	}
 	.ph {
 		color: var(--text4);
@@ -102,33 +104,36 @@
 	.quads {
 		display: flex;
 		flex-wrap: wrap;
-		gap: 16rpx;
-		margin-bottom: 24rpx;
+		gap: 14rpx;
+		margin-bottom: 20rpx;
 	}
 	.q {
 		font-size: 24rpx;
 		color: var(--text2);
-		padding: 10rpx 20rpx;
-		border-radius: 8rpx;
-		border: 1rpx solid var(--border);
+		padding: 12rpx 22rpx;
+		border-radius: 30rpx;
+		background: var(--bg);
+		border: 2rpx solid transparent;
 	}
 	.q-active {
 		color: var(--primary);
 		border-color: var(--primary);
 		background: var(--primary-light);
+		font-weight: bold;
 	}
 	.date {
-		height: 88rpx;
-		line-height: 88rpx;
-		border: 1rpx solid var(--border);
-		border-radius: 16rpx;
+		height: 84rpx;
+		line-height: 84rpx;
+		background: var(--bg);
+		border: 2rpx solid var(--border);
+		border-radius: 20rpx;
 		padding: 0 24rpx;
-		font-size: 30rpx;
+		font-size: 28rpx;
 		color: var(--text);
-		margin-bottom: 24rpx;
+		margin-bottom: 20rpx;
 	}
 	.tag-block {
-		margin-bottom: 24rpx;
+		margin-bottom: 20rpx;
 	}
 	.block-label {
 		font-size: 26rpx;
@@ -138,7 +143,7 @@
 	}
 	.repeats {
 		display: flex;
-		gap: 16rpx;
-		margin-bottom: 24rpx;
+		gap: 14rpx;
+		margin-bottom: 20rpx;
 	}
 </style>

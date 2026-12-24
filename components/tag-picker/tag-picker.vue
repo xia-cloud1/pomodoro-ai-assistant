@@ -28,15 +28,16 @@
 	.tag-list {
 		display: flex;
 		flex-wrap: wrap;
-		gap: 16rpx;
-		margin-bottom: 24rpx;
+		gap: 14rpx;
+		margin-bottom: 20rpx;
 	}
 	.tag-opt {
 		font-size: 24rpx;
 		color: var(--text2);
-		padding: 10rpx 24rpx;
-		border-radius: 8rpx;
-		border: 1rpx solid var(--border);
+		padding: 12rpx 26rpx;
+		border-radius: 30rpx;
+		background: var(--bg);
+		border: 2rpx solid transparent;
 	}
 	.tag-opt-on {
 		font-weight: bold;
@@ -44,6 +45,8 @@
 	.tag-empty {
 		font-size: 26rpx;
 		color: var(--text4);
-		margin-bottom: 24rpx;
+		text-align: center;
+		padding: 20rpx 0;
+		margin-bottom: 20rpx;
 	}
 </style>

@@ -56,34 +56,42 @@
 		}
 	],
 	"tabBar": {
-		"color": "#999999",
-		"selectedColor": "#6b5ce7",
+		"color": "#9a9aa8",
+		"selectedColor": "#f25a4a",
 		"backgroundColor": "#ffffff",
-		"borderStyle": "black",
+		"borderStyle": "white",
 		"list": [
 			{
 				"pagePath": "pages/index/index",
-				"text": "专注"
+				"text": "专注",
+				"iconPath": "static/tabbar/focus.png",
+				"selectedIconPath": "static/tabbar/focus-active.png"
 			},
 			{
 				"pagePath": "pages/task/task",
-				"text": "任务"
+				"text": "任务",
+				"iconPath": "static/tabbar/task.png",
+				"selectedIconPath": "static/tabbar/task-active.png"
 			},
 			{
 				"pagePath": "pages/stat/stat",
-				"text": "统计"
+				"text": "统计",
+				"iconPath": "static/tabbar/stat.png",
+				"selectedIconPath": "static/tabbar/stat-active.png"
 			},
 			{
 				"pagePath": "pages/me/me",
-				"text": "我的"
+				"text": "我的",
+				"iconPath": "static/tabbar/me.png",
+				"selectedIconPath": "static/tabbar/me-active.png"
 			}
 		]
 	},
 	"globalStyle": {
 		"navigationBarTextStyle": "black",
 		"navigationBarTitleText": "番茄钟",
-		"navigationBarBackgroundColor": "#F8F8F8",
-		"backgroundColor": "#F8F8F8"
+		"navigationBarBackgroundColor": "#ffffff",
+		"backgroundColor": "#f6f5f8"
 	},
 	"uniIdRouter": {}
 }

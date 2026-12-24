@@ -7,6 +7,7 @@ import com.pomodoro.dto.ai.SplitTaskRequest;
 import com.pomodoro.security.UserContext;
 import com.pomodoro.service.AiAnalysisService;
 import com.pomodoro.vo.ai.AskVO;
+import com.pomodoro.vo.ai.AiStatusVO;
 import com.pomodoro.vo.ai.DailyReportVO;
 import com.pomodoro.vo.ai.GoldenHourVO;
 import com.pomodoro.vo.ai.MonthlyReportVO;
@@ -40,10 +41,24 @@ public class AiController {
 
     /**
      * 生成周报（默认本周）
+     * <p>
+     * statsOnly=true 只返回统计字段、跳过同步 chat：H5 周报页的 AI 文本走 SSE 流式接口，
+     * 普通接口若再跑一次 chat 属于重复计费，且慢响应会把统计卡拖到流式文本之后才显示。
      */
     @GetMapping("/weekly-report")
-    public Result<WeeklyReportVO> weeklyReport(@RequestParam(required = false) @DateTimeFormat(iso = DATE) LocalDate weekStart) {
-        return Result.success(aiAnalysisService.weeklyReport(UserContext.requireUserId(), weekStart));
+    public Result<WeeklyReportVO> weeklyReport(@RequestParam(required = false) @DateTimeFormat(iso = DATE) LocalDate weekStart,
+                                               @RequestParam(required = false, defaultValue = "false") boolean statsOnly) {
+        return Result.success(aiAnalysisService.weeklyReport(UserContext.requireUserId(), weekStart, statsOnly));
+    }
+
+    /**
+     * AI 能力状态：前端据此把「未配置」与「已配置但暂无数据/生成失败」拆成两类文案
+     */
+    @GetMapping("/status")
+    public Result<AiStatusVO> status() {
+        AiStatusVO vo = new AiStatusVO();
+        vo.setConfigured(aiAnalysisService.isConfigured());
+        return Result.success(vo);
     }
 
     /**

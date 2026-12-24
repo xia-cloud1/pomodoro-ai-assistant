@@ -17,13 +17,13 @@
 				</view>
 				<view class="s-item">
 					<text class="s-num">{{ stat.score || 0 }}</text>
-					<text class="s-l">{{ t('scoreUnit') }}</text>
+					<text class="s-l">{{ mode === 'weekly' ? t('avgFocusLabel') : t('scoreUnit') }}</text>
 				</view>
 			</view>
 
 			<view class="analysis">
-				<text class="a-title">{{ t('aiAnalysis') }}{{ streaming && !analysis ? '（' + t('generating') + '）' : '' }}</text>
-				<text class="a-body">{{ analysis || (streaming ? '' : t('aiNotReady')) }}</text>
+				<text class="a-title">✨ {{ t('aiAnalysis') }}{{ streaming && !analysis ? '（' + t('generating') + '）' : '' }}</text>
+				<text class="a-body">{{ analysis || (streaming ? '' : notReadyText) }}</text>
 			</view>
 		</template>
 
@@ -48,7 +48,10 @@
 			<button class="btn" :disabled="splitting" @click="doSplit">{{ splitting ? t('splitting') : t('splitTaskBtn') }}</button>
 			<view v-if="subtasks.length" class="subtasks">
 				<text class="a-title">{{ t('subtasks') }}</text>
-				<view v-for="(s, i) in subtasks" :key="i" class="subtask">{{ i + 1 }}. {{ s }}</view>
+				<view v-for="(s, i) in subtasks" :key="i" class="subtask">
+					<text class="subtask-no">{{ i + 1 }}</text>
+					<text class="subtask-text">{{ s }}</text>
+				</view>
 			</view>
 		</view>
 
@@ -56,21 +59,22 @@
 		<view v-else class="panel">
 			<view v-if="golden.periods && golden.periods.length">
 				<view v-for="(p, i) in golden.periods" :key="i" class="gp">
+					<text class="gp-rank">TOP {{ i + 1 }}</text>
 					<text class="gp-label">{{ p.label }}</text>
 					<text class="gp-cnt">{{ t('gpCnt', { n: p.totalCount, m: p.totalMinutes }) }}</text>
 				</view>
 				<view v-if="golden.aiSuggestion" class="answer">
-					<text class="a-title">{{ t('suggestion') }}</text>
+					<text class="a-title">✨ {{ t('suggestion') }}</text>
 					<text class="a-body">{{ golden.aiSuggestion }}</text>
 				</view>
 			</view>
-			<view v-else class="empty">{{ t('emptyGolden') }}</view>
+			<view v-else class="empty">✨ {{ t('emptyGolden') }}</view>
 		</view>
 	</view>
 </template>
 
 <script>
-	import { dailyReport, weeklyReport, monthlyReport, streamWeeklyReport, ask, splitTask, goldenHours } from '../../api/ai.js'
+	import { dailyReport, weeklyReport, monthlyReport, streamWeeklyReport, ask, splitTask, goldenHours, aiStatus } from '../../api/ai.js'
 
 	export default {
 		data() {
@@ -96,15 +100,21 @@
 				splitDesc: '',
 				subtasks: [],
 				splitting: false,
-				golden: { periods: [], aiSuggestion: '' }
+				golden: { periods: [], aiSuggestion: '' },
+				aiConfigured: null // null=状态未知，true/false=已取到后端标志
 			}
 		},
 		computed: {
 			isReport() {
 				return ['daily', 'weekly', 'monthly'].indexOf(this.mode) >= 0
+			},
+			// 报告文本空位处的兜底文案：区分「服务端未配置 AI」与「已配置但暂无数据/生成失败」
+			notReadyText() {
+				return this.aiConfigured === false ? this.t('aiUnavailable') : this.t('aiNoData')
 			}
 		},
 		onLoad() {
+			aiStatus().then((d) => { this.aiConfigured = !!(d && d.configured) }).catch(() => {})
 			this.load()
 		},
 		methods: {
@@ -128,7 +138,7 @@
 						this.analysis = d.aiAnalysis || ''
 					}).catch(() => {})
 				} else if (this.mode === 'weekly') {
-					weeklyReport().then((d) => {
+					weeklyReport(null, { statsOnly: true }).then((d) => {
 						this.stat = { pomodoros: d.totalPomodoros, minutes: d.totalMinutes, score: d.avgFocusMinutes }
 					}).catch(() => {})
 					this.streaming = true
@@ -139,7 +149,7 @@
 						() => {
 							if (seq !== this.streamSeq) return
 							this.streaming = false
-							if (!this.analysis) this.analysis = this.t('aiNotReady')
+							if (!this.analysis) this.analysis = this.notReadyText
 						}
 					)
 				} else {
@@ -158,7 +168,7 @@
 				this.askAnswer = ''
 				this.askSources = []
 				ask(this.askQ.trim()).then((d) => {
-					this.askAnswer = d.answer || this.t('aiUnavailable')
+					this.askAnswer = d.answer || this.notReadyText
 					this.askSources = d.sources || []
 				}).catch(() => {}).finally(() => { this.asking = false })
 			},
@@ -172,7 +182,7 @@
 				splitTask(this.splitTitle.trim(), this.splitDesc.trim()).then((d) => {
 					this.subtasks = d.subtasks || []
 					if (!this.subtasks.length) {
-						uni.showToast({ title: this.t('aiUnavailable'), icon: 'none' })
+						uni.showToast({ title: this.notReadyText, icon: 'none' })
 					}
 				}).catch(() => {}).finally(() => { this.splitting = false })
 			},
@@ -187,33 +197,35 @@
 	.page {
 		min-height: 100vh;
 		background: var(--bg);
-		padding: 30rpx;
+		padding: 30rpx 30rpx 60rpx;
 	}
 	.tabs {
 		display: flex;
 		flex-wrap: wrap;
-		background: var(--card);
-		border-radius: 16rpx;
+		gap: 14rpx;
 		margin-bottom: 24rpx;
-		overflow: hidden;
 	}
 	.tab {
-		flex: 1;
-		min-width: 25%;
+		width: calc(33.33% - 10rpx);
+		box-sizing: border-box;
 		text-align: center;
-		padding: 24rpx 0;
+		padding: 22rpx 0;
 		font-size: 28rpx;
 		color: var(--text2);
+		background: var(--card);
+		border-radius: 24rpx;
+		box-shadow: var(--shadow-sm);
 	}
 	.tab.on {
-		color: var(--card);
-		background: var(--primary);
+		color: #ffffff;
+		font-weight: bold;
+		background-color: var(--primary);
+		background-image: linear-gradient(135deg, #ff8a5c 0%, #f25a4a 100%);
+		box-shadow: 0 8rpx 20rpx rgba(242, 90, 74, 0.26);
 	}
 	.stats {
 		display: flex;
-		background: var(--card);
-		border-radius: 20rpx;
-		padding: 40rpx 0;
+		gap: 16rpx;
 		margin-bottom: 24rpx;
 	}
 	.s-item {
@@ -221,109 +233,157 @@
 		display: flex;
 		flex-direction: column;
 		align-items: center;
+		background: var(--card);
+		border-radius: 24rpx;
+		padding: 32rpx 0;
+		box-shadow: var(--shadow-sm);
 	}
 	.s-num {
 		font-size: 44rpx;
 		font-weight: bold;
 		color: var(--primary);
+		line-height: 1.2;
 	}
 	.s-l {
-		font-size: 24rpx;
+		font-size: 22rpx;
 		color: var(--text3);
 		margin-top: 8rpx;
 	}
 	.analysis {
 		background: var(--card);
-		border-radius: 20rpx;
-		padding: 28rpx;
+		border-radius: 28rpx;
+		padding: 30rpx;
+		box-shadow: var(--shadow-sm);
 	}
 	.a-title {
 		font-size: 30rpx;
 		font-weight: bold;
 		color: var(--text);
 		display: block;
-		margin-bottom: 16rpx;
+		margin-bottom: 18rpx;
 	}
 	.a-body {
 		font-size: 28rpx;
 		color: var(--text2);
-		line-height: 1.7;
+		line-height: 1.8;
 		white-space: pre-wrap;
 	}
 	.panel {
 		background: var(--card);
-		border-radius: 20rpx;
-		padding: 28rpx;
+		border-radius: 28rpx;
+		padding: 30rpx;
+		box-shadow: var(--shadow-sm);
 	}
 	.ta {
 		width: 100%;
-		height: 160rpx;
-		border: 1rpx solid var(--border);
-		border-radius: 16rpx;
+		height: 180rpx;
+		background: var(--bg);
+		border: 2rpx solid var(--border);
+		border-radius: 20rpx;
 		padding: 20rpx 24rpx;
 		margin-bottom: 20rpx;
 		font-size: 28rpx;
 		box-sizing: border-box;
 	}
 	.input {
-		height: 80rpx;
-		border: 1rpx solid var(--border);
-		border-radius: 16rpx;
+		height: 88rpx;
+		background: var(--bg);
+		border: 2rpx solid var(--border);
+		border-radius: 20rpx;
 		padding: 0 24rpx;
 		margin-bottom: 20rpx;
 		font-size: 28rpx;
+		box-sizing: border-box;
 	}
 	.btn {
-		background: var(--primary);
-		color: var(--card);
-		border-radius: 16rpx;
+		height: 88rpx;
+		line-height: 88rpx;
+		padding: 0;
+		margin: 0;
+		background-color: var(--primary);
+		background-image: linear-gradient(135deg, #ff8a5c 0%, #f25a4a 100%);
+		color: #ffffff;
+		border-radius: 44rpx;
 		font-size: 30rpx;
+		font-weight: bold;
+		box-shadow: 0 10rpx 24rpx rgba(242, 90, 74, 0.26);
 	}
 	.btn[disabled] {
 		opacity: 0.6;
 	}
 	.answer {
-		margin-top: 24rpx;
+		margin-top: 28rpx;
+		padding-top: 24rpx;
+		border-top: 1rpx solid var(--border-light);
 	}
 	.sources {
 		margin-top: 20rpx;
-		padding-top: 16rpx;
-		border-top: 1rpx solid var(--border-light);
 	}
 	.src-title {
 		display: block;
 		font-size: 24rpx;
 		color: var(--text2);
-		margin-bottom: 8rpx;
+		margin-bottom: 10rpx;
 	}
 	.src-item {
 		display: inline-block;
 		font-size: 22rpx;
-		color: var(--text2);
-		background: var(--bg);
-		border-radius: 8rpx;
-		padding: 4rpx 12rpx;
-		margin: 0 10rpx 8rpx 0;
+		color: var(--primary);
+		background: var(--primary-light);
+		border-radius: 20rpx;
+		padding: 6rpx 16rpx;
+		margin: 0 10rpx 10rpx 0;
 	}
 	.subtasks {
-		margin-top: 24rpx;
+		margin-top: 28rpx;
+		padding-top: 24rpx;
+		border-top: 1rpx solid var(--border-light);
 	}
 	.subtask {
-		padding: 18rpx 0;
-		border-bottom: 1rpx solid var(--border-light);
+		display: flex;
+		align-items: flex-start;
+		padding: 16rpx 0;
 		font-size: 28rpx;
 		color: var(--text);
+		line-height: 1.5;
+	}
+	.subtask-no {
+		width: 40rpx;
+		height: 40rpx;
+		line-height: 40rpx;
+		text-align: center;
+		font-size: 22rpx;
+		font-weight: bold;
+		color: var(--primary);
+		background: var(--primary-light);
+		border-radius: 50%;
+		margin-right: 16rpx;
+		flex-shrink: 0;
+	}
+	.subtask-text {
+		flex: 1;
 	}
 	.gp {
 		display: flex;
 		flex-direction: column;
-		padding: 24rpx;
+		padding: 26rpx;
 		background: var(--primary-light);
+		border-radius: 24rpx;
+		margin-bottom: 18rpx;
+	}
+	.gp-rank {
+		align-self: flex-start;
+		font-size: 20rpx;
+		font-weight: bold;
+		color: #ffffff;
+		background-color: var(--primary);
+		background-image: linear-gradient(135deg, #ff8a5c 0%, #f25a4a 100%);
+		padding: 4rpx 14rpx;
 		border-radius: 16rpx;
-		margin-bottom: 20rpx;
+		margin-bottom: 12rpx;
 	}
 	.gp-label {
-		font-size: 34rpx;
+		font-size: 36rpx;
 		font-weight: bold;
 		color: var(--primary);
 	}
@@ -337,6 +397,7 @@
 		color: var(--text3);
 		text-align: center;
 		padding: 60rpx 0;
+		line-height: 1.6;
 	}
 	.ph {
 		color: var(--text4);

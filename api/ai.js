@@ -6,9 +6,18 @@ export function dailyReport(date) {
 	return request({ url: '/api/ai/daily-report', data: date ? { date } : {} })
 }
 
-// AI 周报（普通接口，拿统计数字）
-export function weeklyReport(weekStart) {
-	return request({ url: '/api/ai/weekly-report', data: weekStart ? { weekStart } : {} })
+// AI 周报（普通接口，拿统计数字）；statsOnly=true 跳过服务端同步 chat
+// （H5 文本走 SSE，App 降级分支自己会调不带 statsOnly 的完整版）
+export function weeklyReport(weekStart, { statsOnly = false } = {}) {
+	const data = {}
+	if (weekStart) data.weekStart = weekStart
+	if (statsOnly) data.statsOnly = true
+	return request({ url: '/api/ai/weekly-report', data })
+}
+
+// AI 能力状态（configured 用于区分「未配置」与「暂无数据」文案）
+export function aiStatus() {
+	return request({ url: '/api/ai/status', cache: false })
 }
 
 // AI 月报

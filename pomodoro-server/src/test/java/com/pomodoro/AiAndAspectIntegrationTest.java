@@ -90,6 +90,35 @@ class AiAndAspectIntegrationTest {
     }
 
     /**
+     * statsOnly=true 只回统计字段：H5 周报页的 AI 文本走 SSE，普通接口再同步跑一次 chat 属于重复计费。
+     */
+    @Test
+    void weeklyReportStatsOnlySkipsAiText() throws Exception {
+        JsonNode statsOnly = getJson("/api/ai/weekly-report?statsOnly=true", token);
+        assertEquals(SUCCESS, statsOnly.path("code").asInt());
+        assertEquals(7, statsOnly.path("data").path("dailyBreakdown").size());
+        assertFalse(statsOnly.path("data").has("aiAnalysis"), "statsOnly 不应返回 AI 文本");
+
+        JsonNode full = getJson("/api/ai/weekly-report", token);
+        assertEquals(full.path("data").path("totalPomodoros").asInt(),
+                statsOnly.path("data").path("totalPomodoros").asInt(), "两种模式统计字段应一致");
+        assertEquals(full.path("data").path("weekStart").asText(),
+                statsOnly.path("data").path("weekStart").asText());
+    }
+
+    /**
+     * /api/ai/status 返回 configured 标志（前端据此区分「未配置」与「暂无数据」文案）；未登录 401。
+     */
+    @Test
+    void aiStatusReportsConfiguredFlag() throws Exception {
+        JsonNode status = getJson("/api/ai/status", token);
+        assertEquals(SUCCESS, status.path("code").asInt());
+        assertFalse(status.path("data").path("configured").asBoolean(),
+                "测试环境 key 为占位值，应报未配置");
+        assertEquals(401, getJson("/api/ai/status", null).path("code").asInt());
+    }
+
+    /**
      * 登录限流：同一 IP 60 秒内第 11 次登录返回业务码 429。
      * 每次使用独立 IP，避免与其它测试共享内存计数。
      */

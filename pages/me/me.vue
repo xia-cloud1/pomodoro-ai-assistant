@@ -1,8 +1,13 @@
 <template>
 	<view class="page">
 		<view class="card user">
-			<text class="name">{{ user.username || t('user') }}</text>
-			<text class="lv">Lv.{{ summary.level || 0 }}</text>
+			<view class="user-top">
+				<view class="avatar">{{ avatarText }}</view>
+				<view class="user-info">
+					<text class="name">{{ user.username || t('user') }}</text>
+					<text class="lv">Lv.{{ summary.level || 0 }} · {{ summary.points || 0 }} {{ t('pointsUnit') }}</text>
+				</view>
+			</view>
 			<view class="progress-bg">
 				<view class="progress" :style="{ width: (summary.progressPercent || 0) + '%' }"></view>
 			</view>
@@ -10,7 +15,12 @@
 		</view>
 
 		<view class="card">
-			<text class="sec-title">{{ t('checkinStreak', { n: checkin.streakDays || 0 }) }}</text>
+			<view class="checkin-head">
+				<view class="checkin-streak">
+					<text class="streak-icon">🔥</text>
+					<text class="sec-title no-margin">{{ t('checkinStreak', { n: checkin.streakDays || 0 }) }}</text>
+				</view>
+			</view>
 			<button v-if="!checkin.checkedToday" class="btn-primary" @click="doCheckin">{{ t('checkinToday') }}</button>
 			<view v-else class="checked">{{ t('checkedToday') }}</view>
 			<picker mode="date" :end="today" @change="onMakeup">
@@ -21,21 +31,45 @@
 		<view class="card">
 			<text class="sec-title">{{ t('energyTitle') }}</text>
 			<view class="stars">
-				<text v-for="n in 5" :key="n" :class="['star', energy.energyLevel >= n ? 'on' : '']" @click="energy.energyLevel = n">{{ n }}</text>
+				<text v-for="n in 5" :key="n" :class="['star', energy.energyLevel >= n ? 'on' : '']" @click="energy.energyLevel = n">{{ energyEmojis[n - 1] }}</text>
 			</view>
 			<input class="input" v-model="energy.mood" :placeholder="t('moodPlaceholder')" placeholder-class="ph" />
 			<button class="btn-primary" @click="doSaveEnergy">{{ t('saveEnergy') }}</button>
 		</view>
 
 		<view class="card menu">
-			<view class="menu-item" @click="go('/pages/rank/rank')"><text>{{ t('rank') }}</text><text class="arrow">›</text></view>
-			<view class="menu-item" @click="go('/pages/ai/ai')"><text>{{ t('aiReport') }}</text><text class="arrow">›</text></view>
-			<view class="menu-item" @click="go('/pages/achievement/achievement')"><text>{{ t('achievements') }}</text><text class="arrow">›</text></view>
-			<view class="menu-item" @click="go('/pages/share/share')"><text>{{ t('sharePoster') }}</text><text class="arrow">›</text></view>
-			<view class="menu-item" @click="doExport"><text>{{ t('exportData') }}</text><text class="arrow">›</text></view>
-			<view class="menu-item"><text>{{ t('darkMode') }}</text><switch :checked="isDark" @change="onThemeChange" color="#6b5ce7" /></view>
-			<view class="menu-item"><text>{{ t('language') }}</text><view class="lang-opts"><text :class="['lang-opt', lang === 'zh' ? 'on' : '']" @click="onLang('zh')">中文</text><text :class="['lang-opt', lang === 'en' ? 'on' : '']" @click="onLang('en')">English</text></view></view>
-			<view class="menu-item danger" @click="doDelete"><text>{{ t('deleteAccount') }}</text><text class="arrow">›</text></view>
+			<view class="menu-item" @click="go('/pages/rank/rank')">
+				<view class="menu-label"><text class="mi-icon">🏆</text><text>{{ t('rank') }}</text></view>
+				<text class="arrow">›</text>
+			</view>
+			<view class="menu-item" @click="go('/pages/ai/ai')">
+				<view class="menu-label"><text class="mi-icon">🤖</text><text>{{ t('aiReport') }}</text></view>
+				<text class="arrow">›</text>
+			</view>
+			<view class="menu-item" @click="go('/pages/achievement/achievement')">
+				<view class="menu-label"><text class="mi-icon">🎖️</text><text>{{ t('achievements') }}</text></view>
+				<text class="arrow">›</text>
+			</view>
+			<view class="menu-item" @click="go('/pages/share/share')">
+				<view class="menu-label"><text class="mi-icon">🖼️</text><text>{{ t('sharePoster') }}</text></view>
+				<text class="arrow">›</text>
+			</view>
+			<view class="menu-item" @click="doExport">
+				<view class="menu-label"><text class="mi-icon">📤</text><text>{{ t('exportData') }}</text></view>
+				<text class="arrow">›</text>
+			</view>
+			<view class="menu-item">
+				<view class="menu-label"><text class="mi-icon">🌙</text><text>{{ t('darkMode') }}</text></view>
+				<switch :checked="isDark" @change="onThemeChange" color="#f25a4a" />
+			</view>
+			<view class="menu-item">
+				<view class="menu-label"><text class="mi-icon">🌐</text><text>{{ t('language') }}</text></view>
+				<view class="lang-opts"><text :class="['lang-opt', lang === 'zh' ? 'on' : '']" @click="onLang('zh')">中文</text><text :class="['lang-opt', lang === 'en' ? 'on' : '']" @click="onLang('en')">English</text></view>
+			</view>
+			<view class="menu-item danger" @click="doDelete">
+				<view class="menu-label"><text class="mi-icon">⚠️</text><text>{{ t('deleteAccount') }}</text></view>
+				<text class="arrow">›</text>
+			</view>
 		</view>
 
 		<button class="logout" @click="logout">{{ t('logoutBtn') }}</button>
@@ -62,7 +96,24 @@
 
 	export default {
 		data() {
-			return { user: {}, summary: {}, checkin: {}, energy: { energyLevel: null, mood: '' }, showDelete: false, deletePwd: '', isDark: false, lang: '', today: '' }
+			return {
+				user: {},
+				summary: {},
+				checkin: {},
+				energy: { energyLevel: null, mood: '' },
+				energyEmojis: ['😫', '😕', '😐', '🙂', '😄'],
+				showDelete: false,
+				deletePwd: '',
+				isDark: false,
+				lang: '',
+				today: ''
+			}
+		},
+		computed: {
+			avatarText() {
+				const name = (this.user.username || '').trim()
+				return name ? name.slice(0, 1).toUpperCase() : '🍅'
+			}
 		},
 		onShow() {
 			if (!uni.getStorageSync('accessToken')) {
@@ -181,44 +232,80 @@
 	.page {
 		min-height: 100vh;
 		background: var(--bg);
-		padding: 30rpx;
+		padding: 30rpx 30rpx 150rpx;
 	}
 	.card {
 		background: var(--card);
-		border-radius: 20rpx;
-		padding: 28rpx;
+		border-radius: 28rpx;
+		padding: 30rpx;
 		margin-bottom: 24rpx;
+		box-shadow: var(--shadow-sm);
 	}
 	.user {
 		display: flex;
 		flex-direction: column;
 	}
+	.user-top {
+		display: flex;
+		align-items: center;
+	}
+	.avatar {
+		width: 104rpx;
+		height: 104rpx;
+		border-radius: 50%;
+		background-color: var(--primary);
+		background-image: linear-gradient(135deg, #ff8a5c 0%, #f25a4a 100%);
+		color: #ffffff;
+		font-size: 46rpx;
+		font-weight: bold;
+		display: flex;
+		align-items: center;
+		justify-content: center;
+		margin-right: 24rpx;
+		flex-shrink: 0;
+		box-shadow: 0 10rpx 24rpx rgba(242, 90, 74, 0.28);
+	}
+	.user-info {
+		flex: 1;
+		display: flex;
+		flex-direction: column;
+		min-width: 0;
+	}
 	.name {
-		font-size: 36rpx;
+		font-size: 38rpx;
 		font-weight: bold;
 		color: var(--text);
+		overflow: hidden;
+		text-overflow: ellipsis;
+		white-space: nowrap;
 	}
 	.lv {
-		font-size: 26rpx;
+		font-size: 24rpx;
 		color: var(--primary);
-		margin-top: 8rpx;
+		background: var(--primary-light);
+		align-self: flex-start;
+		padding: 4rpx 16rpx;
+		border-radius: 20rpx;
+		margin-top: 10rpx;
+		font-weight: bold;
 	}
 	.progress-bg {
 		height: 16rpx;
 		background: var(--fill);
 		border-radius: 8rpx;
-		margin-top: 16rpx;
+		margin-top: 24rpx;
 		overflow: hidden;
 	}
 	.progress {
 		height: 100%;
-		background: var(--primary);
+		background-color: var(--primary);
+		background-image: linear-gradient(90deg, #ff9f7a 0%, #f25a4a 100%);
 		border-radius: 8rpx;
 	}
 	.pts {
 		font-size: 24rpx;
 		color: var(--text3);
-		margin-top: 12rpx;
+		margin-top: 14rpx;
 	}
 	.sec-title {
 		font-size: 30rpx;
@@ -227,58 +314,92 @@
 		display: block;
 		margin-bottom: 20rpx;
 	}
+	.sec-title.no-margin {
+		margin-bottom: 0;
+	}
+	.checkin-head {
+		margin-bottom: 24rpx;
+	}
+	.checkin-streak {
+		display: flex;
+		align-items: center;
+	}
+	.streak-icon {
+		font-size: 34rpx;
+		margin-right: 10rpx;
+	}
 	.btn-primary {
-		background: var(--primary);
-		color: var(--card);
-		border-radius: 16rpx;
+		height: 88rpx;
+		line-height: 88rpx;
+		padding: 0;
+		margin: 0;
+		background-color: var(--primary);
+		background-image: linear-gradient(135deg, #ff8a5c 0%, #f25a4a 100%);
+		color: #ffffff;
+		border-radius: 44rpx;
 		font-size: 30rpx;
+		font-weight: bold;
+		box-shadow: 0 10rpx 24rpx rgba(242, 90, 74, 0.26);
 	}
 	.checked {
+		height: 88rpx;
+		line-height: 88rpx;
+		text-align: center;
 		font-size: 30rpx;
-		color: #2fb344;
+		font-weight: bold;
+		color: var(--success);
+		background: var(--bg);
+		border-radius: 44rpx;
 	}
 	.makeup {
 		font-size: 26rpx;
 		color: var(--primary);
-		margin-top: 20rpx;
+		margin-top: 24rpx;
 		text-align: center;
 	}
 	.stars {
 		display: flex;
-		gap: 24rpx;
+		justify-content: space-between;
+		gap: 16rpx;
 		margin-bottom: 24rpx;
 	}
 	.star {
-		width: 72rpx;
-		height: 72rpx;
-		line-height: 72rpx;
+		flex: 1;
+		height: 88rpx;
+		line-height: 88rpx;
 		text-align: center;
-		border-radius: 50%;
-		border: 2rpx solid var(--border);
-		color: var(--text3);
-		font-size: 30rpx;
+		border-radius: 24rpx;
+		background: var(--bg);
+		border: 2rpx solid transparent;
+		font-size: 40rpx;
+		opacity: 0.55;
 	}
 	.star.on {
-		background: var(--primary);
+		background: var(--primary-light);
 		border-color: var(--primary);
-		color: var(--card);
+		opacity: 1;
 	}
 	.input {
-		height: 80rpx;
-		border: 1rpx solid var(--border);
-		border-radius: 16rpx;
+		height: 88rpx;
+		background: var(--bg);
+		border: 2rpx solid var(--border);
+		border-radius: 20rpx;
 		padding: 0 24rpx;
-		margin-bottom: 20rpx;
+		margin-bottom: 24rpx;
 		font-size: 28rpx;
+		box-sizing: border-box;
 	}
 	.ph {
 		color: var(--text4);
+	}
+	.menu {
+		padding: 8rpx 30rpx;
 	}
 	.menu-item {
 		display: flex;
 		justify-content: space-between;
 		align-items: center;
-		padding: 24rpx 0;
+		padding: 28rpx 0;
 		border-bottom: 1rpx solid var(--border-light);
 		font-size: 30rpx;
 		color: var(--text);
@@ -286,8 +407,16 @@
 	.menu-item:last-child {
 		border-bottom: none;
 	}
+	.menu-label {
+		display: flex;
+		align-items: center;
+	}
+	.mi-icon {
+		font-size: 32rpx;
+		margin-right: 18rpx;
+	}
 	.arrow {
-		color: var(--text3);
+		color: var(--text4);
 		font-size: 36rpx;
 	}
 	.lang-opts {
@@ -295,22 +424,29 @@
 		align-items: center;
 	}
 	.lang-opt {
-		font-size: 26rpx;
+		font-size: 24rpx;
 		color: var(--text3);
 		padding: 8rpx 20rpx;
-		border-radius: 8rpx;
-		margin-left: 16rpx;
+		border-radius: 20rpx;
+		margin-left: 12rpx;
+		background: var(--bg);
 	}
 	.lang-opt.on {
 		color: var(--primary);
 		background: var(--primary-light);
+		font-weight: bold;
 	}
 	.logout {
-		margin-top: 20rpx;
+		margin-top: 12rpx;
+		height: 88rpx;
+		line-height: 88rpx;
+		padding: 0;
 		background: var(--card);
 		color: var(--danger);
-		border-radius: 16rpx;
+		border-radius: 44rpx;
 		font-size: 30rpx;
+		font-weight: bold;
+		box-shadow: var(--shadow-sm);
 	}
 	.menu-item.danger {
 		color: var(--danger);
@@ -321,6 +457,7 @@
 		color: var(--text3);
 		display: block;
 		text-align: center;
-		margin: 16rpx 0 28rpx;
+		margin: 0 0 28rpx;
+		line-height: 1.6;
 	}
 </style>
